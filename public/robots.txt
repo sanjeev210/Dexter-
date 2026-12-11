@@ -1,0 +1,5 @@
+# Dexter German Learning PWA
+User-agent: *
+Allow: /
+
+Sitemap: https://sanjeev210.github.io/Dexter-/sitemap.xml

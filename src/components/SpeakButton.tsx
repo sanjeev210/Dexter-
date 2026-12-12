@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SpeakerHigh, Waveform } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 
@@ -17,10 +18,10 @@ const sizeClasses = {
 };
 
 const iconSizes = {
-  sm: 'w-4 h-4',
-  md: 'w-5 h-5',
-  lg: 'w-6 h-6',
-};
+  sm: 16,
+  md: 20,
+  lg: 24,
+} as const;
 
 export function SpeakButton({
   text,
@@ -71,13 +72,11 @@ export function SpeakButton({
         aria-label={speaking ? t('common.loading') : `${t('common.loading')} (${slowMode ? 'slow' : 'normal'})`}
         aria-pressed={speaking}
       >
-        <svg className={iconSizes[size]} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2" aria-hidden="true">
-          {speaking ? (
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v-4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1a1 1 0 011 1v3.586a1 1 0 01-.293.707l-5.586 5.586a1 1 0 01-1.414-1.414l5.586-5.586a1 1 0 011.414 0z" />
-          )}
-        </svg>
+        {speaking ? (
+          <Waveform weight="duotone" size={iconSizes[size]} aria-hidden="true" />
+        ) : (
+          <SpeakerHigh weight="duotone" size={iconSizes[size]} aria-hidden="true" />
+        )}
       </button>
 
       <button

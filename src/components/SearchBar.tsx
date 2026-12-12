@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { search, isSearchReady } from '@/lib/search';
 import type { Word, Level, POS } from '@/types';
@@ -86,10 +87,7 @@ export function SearchBar({
   return (
     <div className={`relative ${className}`}>
       <div className="relative">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="8" strokeWidth="2" />
-          <path d="M21 21l-4.35-4.35" strokeWidth="2" />
-        </svg>
+        <MagnifyingGlass weight="bold" size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -112,10 +110,7 @@ export function SearchBar({
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
             aria-label="Clear search"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" />
-              <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" />
-            </svg>
+            <X weight="bold" size={20} aria-hidden="true" />
           </button>
         )}
       </div>

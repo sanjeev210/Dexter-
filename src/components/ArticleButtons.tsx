@@ -1,4 +1,5 @@
 import React from 'react';
+import { GenderFemale, GenderMale, GenderNeuter } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 
 interface ArticleButtonsProps {
@@ -10,9 +11,9 @@ interface ArticleButtonsProps {
 }
 
 const articles = [
-  { value: 'der' as const, color: 'blue', icon: '♂' },
-  { value: 'die' as const, color: 'pink', icon: '♀' },
-  { value: 'das' as const, color: 'green', icon: '⚲' },
+  { value: 'der' as const, color: 'blue', icon: GenderMale },
+  { value: 'die' as const, color: 'pink', icon: GenderFemale },
+  { value: 'das' as const, color: 'green', icon: GenderNeuter },
 ] as const;
 
 const colorClasses = {
@@ -44,7 +45,7 @@ export function ArticleButtons({
 
   return (
     <div className="flex gap-3 justify-center" role="group" aria-label={t('practice.article')}>
-      {articles.map(({ value, color, icon }) => {
+      {articles.map(({ value, color, icon: Icon }) => {
           const isCorrect = showResult && value === correctArticle;
           const isIncorrect = showResult && userAnswer === value && value !== correctArticle;
           const isSelected = userAnswer === value && !isCorrect && !isIncorrect;
@@ -67,7 +68,7 @@ export function ArticleButtons({
             >
               <span className="flex flex-col items-center gap-1">
                 <span>{value}</span>
-                <span className="text-xs opacity-75">{icon}</span>
+                <Icon weight="duotone" size={16} className="opacity-75" aria-hidden="true" />
               </span>
             </button>
           );

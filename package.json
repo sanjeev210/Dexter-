@@ -21,6 +21,7 @@
     "vocab:translate": "tsx scripts/translate.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "date-fns": "^3.3.0",
     "dexie": "^4.0.0",
     "flexsearch": "^0.7.31",

@@ -217,7 +217,7 @@ export const FALLBACK_HINTS: PronunciationHint[] = [
  */
 export function getFeedbackText(verdict: 'perfect' | 'close' | 'retry', hint?: PronunciationHint): { en: string; hi: string } {
   const base = {
-    perfect: { en: 'Excellent! 🎉 Perfect pronunciation.', hi: 'बहुत बढ़िया! 🎉 बिल्कुल सही उच्चारण।' },
+    perfect: { en: 'Excellent! Perfect pronunciation.', hi: 'बहुत बढ़िया! बिल्कुल सही उच्चारण।' },
     close: { en: 'Good try! ', hi: 'अच्छी कोशिश! ' },
     retry: { en: 'Let\'s practice more. ', hi: 'और अभ्यास करते हैं। ' },
   };

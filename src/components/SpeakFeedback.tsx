@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import {
+  ArrowClockwise,
+  CaretDown,
+  CaretRight,
+  CheckCircle,
+  Lightbulb,
+  MinusCircle,
+  Plus,
+  ThumbsUp,
+} from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import type { WordResult, PronunciationHint } from '@/types';
 import { SpeakButton } from './SpeakButton';
@@ -22,27 +32,15 @@ const verdictColors = {
 };
 
 const verdictIcons = {
-  perfect: (
-    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-    </svg>
-  ),
-  close: (
-    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-    </svg>
-  ),
-  retry: (
-    <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
-      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-    </svg>
-  ),
+  perfect: <CheckCircle weight="duotone" size={32} aria-hidden="true" />,
+  close: <ThumbsUp weight="duotone" size={32} aria-hidden="true" />,
+  retry: <ArrowClockwise weight="duotone" size={32} aria-hidden="true" />,
 };
 
 const verdictTexts = {
-  perfect: { en: 'Perfect! 🎉', hi: 'बिल्कुल सही! 🎉' },
-  close: { en: 'Close! 👍', hi: 'करीब! 👍' },
-  retry: { en: 'Try Again 🔄', hi: 'फिर कोशिश करें 🔄' },
+  perfect: { en: 'Perfect!', hi: 'बिल्कुल सही!' },
+  close: { en: 'Close!', hi: 'करीब!' },
+  retry: { en: 'Try Again', hi: 'फिर कोशिश करें' },
 };
 
 export function SpeakFeedback({
@@ -97,12 +95,12 @@ export function SpeakFeedback({
                 className={`inline-flex items-center gap-1 px-2 py-1 rounded border text-sm font-mono ${colors[wr.status]}`}
                 title={wr.status}
               >
-                {wr.status === 'missing' && <span className="opacity-50">∅</span>}
-                {wr.status === 'extra' && <span className="opacity-50">+</span>}
+                {wr.status === 'missing' && <MinusCircle weight="bold" size={12} className="opacity-50" aria-hidden="true" />}
+                {wr.status === 'extra' && <Plus weight="bold" size={12} className="opacity-50" aria-hidden="true" />}
                 {wr.expected || wr.recognized}
                 {wr.status === 'wrong' && (
                   <>
-                    <span className="text-xs opacity-60">→</span>
+                    <CaretRight weight="bold" size={12} className="opacity-60" aria-hidden="true" />
                     <span>{wr.recognized}</span>
                   </>
                 )}
@@ -116,9 +114,12 @@ export function SpeakFeedback({
             onClick={() => setShowDetails(!showDetails)}
             className="text-sm text-primary-600 dark:text-primary-400 hover:underline flex items-center gap-1"
           >
-            <svg className={`w-4 h-4 transition-transform ${showDetails ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
+            <CaretDown
+              weight="bold"
+              size={16}
+              className={`transition-transform ${showDetails ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
             {showDetails ? t('common.close') : t('common.loading')}
           </button>
         )}
@@ -141,9 +142,7 @@ export function SpeakFeedback({
       {hint && (
         <div className="p-3 rounded-lg bg-hindi-50 dark:bg-hindi-900/20 border border-hindi-200 dark:border-hindi-800">
           <p className="text-sm font-medium text-hindi-800 dark:text-hindi-200 flex items-center gap-1">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-            </svg>
+            <Lightbulb weight="duotone" size={16} aria-hidden="true" />
             {t('speaking.hint', { hint: '' })}
           </p>
           <p className="mt-1 text-sm text-hindi-700 dark:text-hindi-300">

@@ -1,4 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Database,
+  DownloadSimple,
+  Gauge,
+  Info,
+  Monitor,
+  Moon,
+  Palette,
+  Sun,
+  Target,
+  Translate,
+  Trash,
+  UploadSimple,
+  Warning,
+} from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 import { useTheme } from '@/contexts/theme';
@@ -72,7 +87,10 @@ export function Settings() {
 
       {/* Daily Goal */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.dailyGoal')}</h2>
+        <h2 className="font-semibold flex items-center gap-2">
+          <Target weight="duotone" size={20} className="text-amber-500" aria-hidden="true" />
+          {t('settings.dailyGoal')}
+        </h2>
         <div className="flex items-center gap-4">
           <input
             type="number"
@@ -88,7 +106,10 @@ export function Settings() {
 
       {/* TTS Speed */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.ttsSpeed')}</h2>
+        <h2 className="font-semibold flex items-center gap-2">
+          <Gauge weight="duotone" size={20} className="text-navy-500" aria-hidden="true" />
+          {t('settings.ttsSpeed')}
+        </h2>
         <div className="flex gap-2">
           {['normal', 'slow'].map(speed => (
             <button
@@ -104,14 +125,22 @@ export function Settings() {
 
       {/* Theme */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.theme')}</h2>
+        <h2 className="font-semibold flex items-center gap-2">
+          <Palette weight="duotone" size={20} className="text-navy-500" aria-hidden="true" />
+          {t('settings.theme')}
+        </h2>
         <div className="grid grid-cols-3 gap-2">
-          {(['light', 'dark', 'system'] as const).map(themeOption => (
+          {([
+            { value: 'light' as const, icon: Sun },
+            { value: 'dark' as const, icon: Moon },
+            { value: 'system' as const, icon: Monitor },
+          ]).map(({ value: themeOption, icon: ThemeIcon }) => (
             <button
               key={themeOption}
               onClick={() => setTheme(themeOption)}
-              className={`btn ${theme === themeOption ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn gap-2 ${theme === themeOption ? 'btn-primary' : 'btn-secondary'}`}
             >
+              <ThemeIcon weight="duotone" size={18} aria-hidden="true" />
               {themeOption.charAt(0).toUpperCase() + themeOption.slice(1)}
             </button>
           ))}
@@ -120,7 +149,10 @@ export function Settings() {
 
       {/* Language */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.language')}</h2>
+        <h2 className="font-semibold flex items-center gap-2">
+          <Translate weight="duotone" size={20} className="text-amber-500" aria-hidden="true" />
+          {t('settings.language')}
+        </h2>
         <div className="flex gap-2">
           {(['en', 'hi'] as const).map(lang => (
             <button
@@ -158,18 +190,23 @@ export function Settings() {
 
       {/* Data Export/Import */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.data')}</h2>
+        <h2 className="font-semibold flex items-center gap-2">
+          <Database weight="duotone" size={20} className="text-navy-500" aria-hidden="true" />
+          {t('settings.data')}
+        </h2>
 
         <div className="flex flex-wrap gap-2">
           <button
             onClick={handleExport}
             disabled={exporting}
-            className="btn btn-primary"
+            className="btn btn-primary gap-2"
           >
+            <DownloadSimple weight="bold" size={18} aria-hidden="true" />
             {exporting ? t('common.loading') : t('settings.exportData')}
           </button>
 
-          <label className="btn btn-secondary cursor-pointer">
+          <label className="btn btn-secondary cursor-pointer gap-2">
+            <UploadSimple weight="bold" size={18} aria-hidden="true" />
             {t('settings.importData')}
             <input
               type="file"
@@ -201,21 +238,28 @@ export function Settings() {
 
       {/* Reset Progress */}
       <section className="card p-4 space-y-3 border-l-4 border-error-500">
-        <h2 className="font-semibold text-error-600">{t('settings.resetProgress')}</h2>
+        <h2 className="font-semibold text-error-600 flex items-center gap-2">
+          <Warning weight="duotone" size={20} aria-hidden="true" />
+          {t('settings.resetProgress')}
+        </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {t('settings.resetDescription')}
         </p>
         <button
           onClick={() => setShowResetConfirm(true)}
-          className="btn btn-danger"
+          className="btn btn-danger gap-2"
         >
+          <Trash weight="bold" size={18} aria-hidden="true" />
           {t('settings.resetProgress')}
         </button>
       </section>
 
       {/* About */}
       <section className="card p-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
-        <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t('settings.about')}</h2>
+        <h2 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+          <Info weight="duotone" size={20} className="text-navy-500" aria-hidden="true" />
+          {t('settings.about')}
+        </h2>
         <p>{t('settings.version')}</p>
         <p>{t('settings.aboutText')}</p>
         <p className="mt-2">

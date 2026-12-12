@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { ALPHABET, ALPHABET_WITH_HINTS } from '@/data/alphabet';
 import { SpeakButton } from '@/components/SpeakButton';
@@ -49,10 +50,7 @@ export function Alphabet() {
               className="absolute top-2 right-2 p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
               aria-label="Close"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <line x1="18" y1="6" x2="6" y2="18" strokeWidth="2" />
-                <line x1="6" y1="6" x2="18" y2="18" strokeWidth="2" />
-              </svg>
+              <X weight="bold" size={20} />
             </button>
 
             <div className="text-center space-y-4">

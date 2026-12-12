@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { CircleNotch, Microphone, MicrophoneSlash } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 
 type MicState = 'idle' | 'listening' | 'processing' | 'error' | 'denied' | 'unsupported';
@@ -20,19 +21,10 @@ const sizeClasses = {
 };
 
 const iconSizes = {
-  sm: 'w-5 h-5',
-  md: 'w-7 h-7',
-  lg: 'w-9 h-9',
-};
-
-const pulseClasses = {
-  listening: 'animate-pulse',
-  processing: 'animate-spin',
-  idle: '',
-  error: 'animate-pulse',
-  denied: '',
-  unsupported: '',
-};
+  sm: 20,
+  md: 28,
+  lg: 36,
+} as const;
 
 export function MicButton({
   onResult,
@@ -158,10 +150,7 @@ export function MicButton({
             className={`btn btn-secondary w-full h-full ${sizeClasses[size]} opacity-50`}
             aria-label={t('speaking.notSupported')}
           >
-            <svg className={iconSizes[size]} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v-4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-              <line x1="4" y1="4" x2="20" y2="20" strokeWidth="2" />
-            </svg>
+            <MicrophoneSlash weight="duotone" size={iconSizes[size]} aria-hidden="true" />
           </button>
           {state === 'listening' && (
             <div className="absolute inset-0 rounded-full border-2 border-primary-500 animate-ping opacity-75" />
@@ -198,20 +187,15 @@ export function MicButton({
           aria-label={getAriaLabel()}
           aria-pressed={state === 'listening'}
         >
-          <svg className={`${iconSizes[size]} ${pulseClasses[state]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-            {state === 'listening' ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v-4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-            ) : state === 'processing' ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            ) : state === 'error' || state === 'denied' ? (
-              <>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v-4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                <line x1="4" y1="4" x2="20" y2="20" strokeWidth="2" />
-              </>
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v-4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-            )}
-          </svg>
+          {state === 'listening' ? (
+            <Microphone weight="duotone" size={iconSizes[size]} aria-hidden="true" />
+          ) : state === 'processing' ? (
+            <CircleNotch weight="bold" size={iconSizes[size]} className="animate-spin" aria-hidden="true" />
+          ) : state === 'error' || state === 'denied' ? (
+            <MicrophoneSlash weight="duotone" size={iconSizes[size]} aria-hidden="true" />
+          ) : (
+            <Microphone weight="duotone" size={iconSizes[size]} aria-hidden="true" />
+          )}
         </button>
 
         {state === 'listening' && (

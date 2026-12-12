@@ -1,4 +1,14 @@
 import React, { useState, useEffect } from 'react';
+import {
+  CaretLeft,
+  CheckCircle,
+  Headphones,
+  Keyboard,
+  ListChecks,
+  Microphone,
+  PencilLine,
+  TextAa,
+} from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { loadAllLevels } from '@/data/loader';
 import { getDueCards } from '@/db/db';
@@ -18,12 +28,12 @@ import { scorePronunciation } from '@/lib/pronounceScore';
 import { getBestHint } from '@/lib/pronounceHints';
 
 const MODES: { mode: QuizMode; label: string; icon: React.ReactNode }[] = [
-  { mode: 'multipleChoice', label: 'Multiple Choice', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="9" r="2" strokeWidth="2" /><path d="M21 15l-5-5-5 5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
-  { mode: 'typing', label: 'Typing', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><line x1="9" y1="20" x2="15" y2="20" strokeWidth="2" strokeLinecap="round" /><line x1="12" y1="4" x2="12" y2="20" strokeWidth="2" strokeLinecap="round" /></svg> },
-  { mode: 'article', label: 'Article Quiz', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth="2" /><path d="M12 6v6l4 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
-  { mode: 'listening', label: 'Listening', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M15.54 15.54a8 8 0 001.42-1.42" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M19.07 19.07a12 12 0 001.91-1.91" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
-  { mode: 'cloze', label: 'Cloze Test', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" strokeWidth="2" /><path d="M8 21h8M12 17v4" strokeWidth="2" strokeLinecap="round" /></svg> },
-  { mode: 'sprechen', label: 'Speaking', icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" strokeWidth="2" /></svg> },
+  { mode: 'multipleChoice', label: 'Multiple Choice', icon: <ListChecks weight="duotone" size={20} /> },
+  { mode: 'typing', label: 'Typing', icon: <Keyboard weight="duotone" size={20} /> },
+  { mode: 'article', label: 'Article Quiz', icon: <TextAa weight="duotone" size={20} /> },
+  { mode: 'listening', label: 'Listening', icon: <Headphones weight="duotone" size={20} /> },
+  { mode: 'cloze', label: 'Cloze Test', icon: <PencilLine weight="duotone" size={20} /> },
+  { mode: 'sprechen', label: 'Speaking', icon: <Microphone weight="duotone" size={20} /> },
 ];
 
 export function Practice() {
@@ -186,9 +196,7 @@ export function Practice() {
               </div>
               <span className="font-medium text-center">{label}</span>
               {selectedModes.includes(mode) && (
-                <svg className="w-5 h-5 text-primary-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+                <CheckCircle weight="duotone" size={20} className="text-primary-500" />
               )}
             </button>
           ))}
@@ -308,9 +316,7 @@ export function Practice() {
     <div className="min-h-screen pb-24 safe-top pt-4 px-4">
       <header className="flex items-center justify-between mb-4">
         <button onClick={() => { setSessionStarted(false); setQuestions([]); }} className="btn btn-ghost p-2">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
+          <CaretLeft weight="bold" size={20} />
         </button>
         <div className="text-center flex-1">
           <p className="text-sm text-gray-500 dark:text-gray-400">

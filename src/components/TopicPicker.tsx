@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckCircle, Tag } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 
 interface TopicPickerProps {
@@ -47,9 +48,7 @@ export function TopicPicker({
               aria-pressed={isSelected}
             >
               <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-                <svg className="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                </svg>
+                <Tag weight="duotone" size={20} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0 text-left">
                 <p className="font-medium truncate">{topic}</p>
@@ -66,9 +65,7 @@ export function TopicPicker({
                 </div>
               </div>
               {isSelected && (
-                <svg className="w-5 h-5 text-primary-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+                <CheckCircle weight="duotone" size={20} className="text-primary-500" aria-hidden="true" />
               )}
             </button>
           );

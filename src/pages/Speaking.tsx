@@ -1,4 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import {
+  BookOpenText,
+  CaretLeft,
+  CaretRight,
+  ChatCircle,
+  ChatsCircle,
+  TextAlignLeft,
+} from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { getPhrasesByLevel } from '@/data/phrases';
 import { loadAllLevels } from '@/data/loader';
@@ -88,10 +96,10 @@ export function Speaking() {
   };
 
   const modes: { id: SpeakMode; label: string; icon: React.ReactNode }[] = [
-    { id: 'word', label: t('speaking.modes.word'), icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
-    { id: 'phrase', label: t('speaking.modes.phrase'), icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" strokeWidth="2" strokeLinecap="round" /></svg> },
-    { id: 'sentence', label: t('speaking.modes.sentence'), icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><polyline points="14 2 14 8 20 8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><line x1="16" y1="13" x2="8" y2="13" strokeWidth="2" strokeLinecap="round" /><line x1="16" y1="17" x2="8" y2="17" strokeWidth="2" strokeLinecap="round" /><polyline points="10 9 9 9 8 9" strokeWidth="2" strokeLinecap="round" /></svg> },
-    { id: 'free', label: t('speaking.modes.free'), icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" strokeWidth="2" /><path d="M12 6v6l4 2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg> },
+    { id: 'word', label: t('speaking.modes.word'), icon: <ChatCircle weight="duotone" size={20} /> },
+    { id: 'phrase', label: t('speaking.modes.phrase'), icon: <TextAlignLeft weight="duotone" size={20} /> },
+    { id: 'sentence', label: t('speaking.modes.sentence'), icon: <BookOpenText weight="duotone" size={20} /> },
+    { id: 'free', label: t('speaking.modes.free'), icon: <ChatsCircle weight="duotone" size={20} /> },
   ];
 
   // Initialize first item
@@ -160,13 +168,13 @@ export function Speaking() {
             </p>
             <div className="flex justify-center gap-2">
               <button onClick={() => setPhraseIndex(i => (i - 1 + getPhrasesByLevel('A0').length) % getPhrasesByLevel('A0').length)} className="btn btn-secondary">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                <CaretLeft weight="bold" size={20} />
               </button>
               <span className="text-sm text-navy-500 dark:text-navy-400 self-center">
                 {phraseIndex + 1} / {getPhrasesByLevel('A0').length}
               </span>
               <button onClick={() => setPhraseIndex(i => (i + 1) % getPhrasesByLevel('A0').length)} className="btn btn-secondary">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                <CaretRight weight="bold" size={20} />
               </button>
             </div>
           </div>

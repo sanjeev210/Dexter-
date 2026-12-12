@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChartBar, ClipboardText, TextAa } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 import { getDueCards, getTodayStat, getStatsRange } from '@/db/db';
@@ -149,9 +150,7 @@ export function Home() {
         <section className="card p-4 space-y-3 border-l-4 border-amber-500">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-xl">
-              <svg className="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-              </svg>
+              <ClipboardText weight="duotone" size={24} className="text-amber-600 dark:text-amber-400" />
             </div>
             <div>
               <h3 className="font-semibold">{t('home.continueLearning')}</h3>
@@ -187,19 +186,11 @@ export function Home() {
       {/* Quick Links */}
       <nav className="grid grid-cols-2 gap-3" aria-label="Quick navigation">
         <Link to="/alphabet" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-card transition-shadow">
-          <svg className="w-8 h-8 text-navy-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <polyline points="4 7 4 4 20 4 20 7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="9" y1="20" x2="15" y2="20" strokeWidth="2" strokeLinecap="round" />
-            <line x1="12" y1="4" x2="12" y2="20" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <TextAa weight="duotone" size={32} className="text-navy-500" />
           <span className="font-medium">{t('nav.alphabet')}</span>
         </Link>
         <Link to="/stats" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-card transition-shadow">
-          <svg className="w-8 h-8 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <line x1="18" y1="20" x2="18" y2="10" strokeWidth="2" strokeLinecap="round" />
-            <line x1="12" y1="20" x2="12" y2="4" strokeWidth="2" strokeLinecap="round" />
-            <line x1="6" y1="20" x2="6" y2="14" strokeWidth="2" strokeLinecap="round" />
-          </svg>
+          <ChartBar weight="duotone" size={32} className="text-amber-500" />
           <span className="font-medium">{t('nav.stats')}</span>
         </Link>
       </nav>

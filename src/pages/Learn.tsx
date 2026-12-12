@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { CaretLeft } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { Link } from 'react-router-dom';
 import { loadAllLevels, loadLevel } from '@/data/loader';
@@ -122,9 +123,7 @@ export function Learn() {
       <div className="min-h-screen pb-24 safe-top pt-4 px-4 space-y-6">
         <header className="flex items-center justify-between">
           <button onClick={() => setStep('level')} className="btn btn-ghost p-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <CaretLeft weight="bold" size={20} />
           </button>
           <h1 className="text-2xl font-bold flex-1 text-center">{selectedLevel}</h1>
           <LangToggle />
@@ -144,9 +143,7 @@ export function Learn() {
       <div className="min-h-screen pb-24 safe-top pt-4 px-4 space-y-6">
         <header className="flex items-center justify-between">
           <button onClick={() => setStep('topic')} className="btn btn-ghost p-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <CaretLeft weight="bold" size={20} />
           </button>
           <h1 className="text-2xl font-bold flex-1 text-center">{selectedTopic}</h1>
           <LangToggle />
@@ -196,9 +193,7 @@ export function Learn() {
       <div className="min-h-screen pb-24 safe-top pt-4 px-4">
         <header className="flex items-center justify-between mb-4">
           <button onClick={() => { setShowFlashcard(false); setStep('list'); }} className="btn btn-ghost p-2">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <CaretLeft weight="bold" size={20} />
           </button>
           <div className="text-center flex-1">
             <p className="text-sm text-gray-500 dark:text-gray-400">

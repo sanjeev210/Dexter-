@@ -8,9 +8,11 @@ const isTermux = (process.env.TERMUX_VERSION && process.env.TERMUX_VERSION.lengt
                  (process.env.PREFIX && process.env.PREFIX.includes('termux')) ||
                  process.env.NO_PWA === '1';
 
+const base = '/Dexter-/';
+
 const pwaPlugin = isTermux ? null : VitePWA({
   registerType: 'autoUpdate',
-  includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
+  includeAssets: ['robots.txt', 'apple-touch-icon.svg'],
   manifest: {
     name: 'Dexter - German Learning',
     short_name: 'Dexter',
@@ -19,8 +21,8 @@ const pwaPlugin = isTermux ? null : VitePWA({
     background_color: '#ffffff',
     display: 'standalone',
     orientation: 'portrait-primary',
-    scope: '/Dexter-/',
-    start_url: '/Dexter-/',
+    scope: base,
+    start_url: `${base}#/`,
     icons: [
       { src: 'pwa-192.svg', sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
       { src: 'pwa-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
@@ -52,14 +54,14 @@ const pwaPlugin = isTermux ? null : VitePWA({
         }
       }
     ],
-    navigateFallback: '/Dexter-/index.html',
+    navigateFallback: `${base}index.html`,
     cleanupOutdatedCaches: true
   },
   devOptions: { enabled: true }
 });
 
 export default defineConfig({
-  base: '/Dexter-/',
+  base,
   plugins: [
     react(),
     pwaPlugin

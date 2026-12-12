@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { HashRouter } from 'react-router-dom';
 import { AppRoot } from '@/AppRoot';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -45,7 +45,7 @@ function installMemoryStorage() {
 
 function renderAppRoot() {
   return render(
-    <BrowserRouter>
+    <HashRouter>
       <ErrorBoundary>
         <ThemeProvider>
           <LangProvider>
@@ -55,7 +55,7 @@ function renderAppRoot() {
           </LangProvider>
         </ThemeProvider>
       </ErrorBoundary>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
@@ -63,7 +63,8 @@ describe('AppRoot first-launch routing', () => {
   beforeEach(async () => {
     installMemoryStorage();
     localStorage.clear();
-    window.history.pushState({}, '', '/');
+    // Start at the app root: with HashRouter that is the path plus "#/".
+    window.history.replaceState({}, '', '/#/');
     // Start each test from a truly empty IndexedDB (fresh install).
     db.close();
     await db.delete();
@@ -101,5 +102,21 @@ describe('AppRoot first-launch routing', () => {
     // The saved daily goal proves the persisted settings were loaded.
     expect(screen.getByText('25')).toBeTruthy();
     expect(screen.queryByText(PICKER_TITLE)).toBeNull();
+  });
+
+  it('renders Home at the root route without changing the path', async () => {
+    localStorage.setItem('dexter-language', 'en');
+    await db.settings.put({ ...defaultSettings, language: 'en' });
+
+    // Simulate a GitHub Pages reload at the deployed base with no route hash.
+    window.history.replaceState({}, '', '/Dexter-/#/');
+    const pathBefore = window.location.pathname;
+    const hashBefore = window.location.hash;
+
+    renderAppRoot();
+
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
+    expect(window.location.pathname).toBe(pathBefore);
+    expect(window.location.hash).toBe(hashBefore);
   });
 });

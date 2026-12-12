@@ -4,6 +4,7 @@ import { useSettings } from '@/contexts/settings';
 import type { Word } from '@/types';
 import { SpeakButton } from './SpeakButton';
 import { AiExplain } from './AiExplain';
+import { getSpeechProvider } from '@/lib/speech';
 
 interface FlashcardProps {
   word: Word;
@@ -22,11 +23,12 @@ export function Flashcard({ word, onGrade, isLast, autoPlayAudio = false }: Flas
     if (autoPlayAudio && !flipped) {
       const timer = setTimeout(() => {
         // Speak the word
-        if ('speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance(word.lemma);
-          utterance.lang = 'de-DE';
-          utterance.rate = settings.ttsSpeed === 'slow' ? 0.6 : 1.0;
-          window.speechSynthesis.speak(utterance);
+        try {
+          getSpeechProvider()
+            .speak(word.lemma, { slow: settings.ttsSpeed === 'slow' })
+            .catch(() => {});
+        } catch {
+          // Speech synthesis unavailable; autoplay is best-effort.
         }
       }, 500);
       return () => clearTimeout(timer);

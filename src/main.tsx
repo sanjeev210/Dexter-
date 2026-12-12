@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LangProvider } from '@/contexts/LangContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { installSpeechWarmup } from '@/lib/speech';
 
 async function bootstrap() {
   await initDB();
@@ -27,6 +28,9 @@ async function bootstrap() {
       </HashRouter>
     </React.StrictMode>
   );
+
+  // Warm the TTS engine on the first user touch so the first play tap is fast.
+  installSpeechWarmup();
 
   // Register service worker
   if ('serviceWorker' in navigator) {

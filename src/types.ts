@@ -136,7 +136,7 @@ export interface RecognitionError {
 }
 
 export interface AudioProvider {
-  speak(text: string, options?: { slow?: boolean; onEnd?: () => void }): Promise<void>;
+  speak(text: string, options?: { slow?: boolean; rate?: number; onEnd?: () => void }): Promise<void>;
   cancel(): void;
   getVoices(): SpeechSynthesisVoice[];
   isSupported(): boolean;

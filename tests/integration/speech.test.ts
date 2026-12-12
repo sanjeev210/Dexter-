@@ -4,6 +4,7 @@ interface MockUtterance {
   text: string;
   lang: string;
   rate: number;
+  volume: number;
   voice?: SpeechSynthesisVoice | null;
   onend?: (() => void) | null;
 }
@@ -80,7 +81,6 @@ describe('Speech Integration', () => {
 
     await provider.speak('Hallo', { slow: true });
 
-    expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
     expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
     const utterance = mockSpeechSynthesis.speak.mock.calls[0][0];
     expect(utterance.text).toBe('Hallo');
@@ -98,14 +98,29 @@ describe('Speech Integration', () => {
     expect(utterance.rate).toBe(1.0);
   });
 
-  it('cancels previous speech', async () => {
+  it('does not cancel when the engine is idle', async () => {
     const { WebSpeechProvider } = await import('@/lib/speech');
     const provider = new WebSpeechProvider();
 
     await provider.speak('Hallo');
     await provider.speak('Welt');
 
-    expect(mockSpeechSynthesis.cancel).toHaveBeenCalledTimes(2);
+    expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
+    expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels only when something is already speaking', async () => {
+    const { WebSpeechProvider } = await import('@/lib/speech');
+    const provider = new WebSpeechProvider();
+
+    await provider.speak('Hallo');
+    expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
+
+    mockSpeechSynthesis.speaking = true;
+    await provider.speak('Welt');
+
+    expect(mockSpeechSynthesis.cancel).toHaveBeenCalledTimes(1);
+    expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
   });
 
   it('selects German voice', async () => {
@@ -117,6 +132,42 @@ describe('Speech Integration', () => {
     const utterance = mockSpeechSynthesis.speak.mock.calls[0][0];
     expect(utterance.voice).toBeDefined();
     expect(utterance.voice?.lang).toBe('de-DE');
+    expect(utterance.voice?.name).toBe('Google Deutsch');
+  });
+
+  it('resolves the German voice once and caches it', async () => {
+    const { WebSpeechProvider } = await import('@/lib/speech');
+    const provider = new WebSpeechProvider();
+    const voiceLookups = mockSpeechSynthesis.getVoices.mock.calls.length;
+
+    await provider.speak('eins');
+    await provider.speak('zwei');
+    await provider.speak('drei');
+
+    expect(mockSpeechSynthesis.getVoices).toHaveBeenCalledTimes(voiceLookups);
+  });
+
+  it('warms up the engine once with a silent utterance', async () => {
+    const { WebSpeechProvider } = await import('@/lib/speech');
+    const provider = new WebSpeechProvider();
+
+    provider.warmUp();
+    provider.warmUp();
+
+    expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+    const utterance = mockSpeechSynthesis.speak.mock.calls[0][0];
+    expect(utterance.volume).toBe(0);
+    expect(utterance.lang).toBe('de-DE');
+  });
+
+  it('honours an explicit rate override', async () => {
+    const { WebSpeechProvider } = await import('@/lib/speech');
+    const provider = new WebSpeechProvider();
+
+    await provider.speak('Y', { rate: 0.7 });
+
+    const utterance = mockSpeechSynthesis.speak.mock.calls[0][0];
+    expect(utterance.rate).toBe(0.7);
   });
 
   it('detects support', async () => {

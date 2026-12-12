@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { SpeakerHigh, Waveform } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
+import { getSpeechProvider } from '@/lib/speech';
 
 interface SpeakButtonProps {
   text: string;
@@ -39,21 +40,10 @@ export function SpeakButton({
     if (speaking) return;
     setSpeaking(true);
     try {
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'de-DE';
-        utterance.rate = slowMode ? 0.6 : 1.0;
-        utterance.pitch = 1.0;
-        utterance.volume = 1.0;
-        utterance.onend = () => {
-          setSpeaking(false);
-          onEnd?.();
-        };
-        utterance.onerror = () => setSpeaking(false);
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utterance);
-      }
+      await getSpeechProvider().speak(text, { slow: slowMode, onEnd });
     } catch {
+      // Playback failed or was unsupported; the button still resets below.
+    } finally {
       setSpeaking(false);
     }
   };

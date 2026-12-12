@@ -3,19 +3,17 @@ import { SpeakerHigh } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { ALPHABET } from '@/data/alphabet';
 import { LangToggle } from '@/components/LangToggle';
+import { getSpeechProvider } from '@/lib/speech';
 
 export function Alphabet() {
   const { t } = useLang();
 
   const playLetter = (letter: string) => {
-    if (!('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(letter);
-    utterance.lang = 'de-DE';
-    utterance.rate = 0.7;
-    utterance.pitch = 1;
-    utterance.volume = 1;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    getSpeechProvider()
+      .speak(letter, { rate: 0.7 })
+      .catch(() => {
+        // TTS unavailable; ignore.
+      });
   };
 
   return (

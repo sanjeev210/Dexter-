@@ -2,69 +2,91 @@
 
 import type { AudioProvider } from '@/types';
 
+const GERMAN_LANG = 'de-DE';
+
+/** Preferred German voices, best first. */
+const PREFERRED_VOICES = [
+  'Google Deutsch',
+  'Microsoft Hedda',
+  'Google German',
+  'Microsoft Stefan',
+];
+
+function findGermanVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  for (const name of PREFERRED_VOICES) {
+    const voice = voices.find(v => v.name.includes(name) && v.lang.startsWith('de'));
+    if (voice) return voice;
+  }
+  // Fallback: any German voice
+  return voices.find(v => v.lang.startsWith('de')) ?? null;
+}
+
 /**
  * Web Speech API implementation of AudioProvider
  */
 export class WebSpeechProvider implements AudioProvider {
   private synthesis: SpeechSynthesis;
   private voices: SpeechSynthesisVoice[] = [];
+  private germanVoice: SpeechSynthesisVoice | null = null;
   private currentUtterance: SpeechSynthesisUtterance | null = null;
-  private voiceLoaded = false;
+  private warmedUp = false;
 
   constructor() {
     if (typeof window === 'undefined' || !window.speechSynthesis) {
       throw new Error('SpeechSynthesis not supported');
     }
     this.synthesis = window.speechSynthesis;
-    this.loadVoices();
+
+    // Chrome populates voices asynchronously; cache the German voice once it
+    // arrives instead of searching on every tap.
+    this.synthesis.onvoiceschanged = this.handleVoicesChanged;
+    this.handleVoicesChanged();
   }
 
-  private loadVoices(): void {
+  private handleVoicesChanged = (): void => {
     this.voices = this.synthesis.getVoices();
-    this.voiceLoaded = true;
-
-    // Chrome loads voices asynchronously
-    if (this.voices.length === 0) {
-      this.synthesis.onvoiceschanged = () => {
-        this.voices = this.synthesis.getVoices();
-        this.voiceLoaded = true;
-      };
+    if (!this.germanVoice) {
+      this.germanVoice = findGermanVoice(this.voices);
     }
+  };
+
+  /**
+   * Return the cached German voice, resolving it on first use if the async
+   * voiceschanged event has not fired yet.
+   */
+  private resolveVoice(): SpeechSynthesisVoice | null {
+    if (!this.germanVoice) {
+      this.handleVoicesChanged();
+    }
+    return this.germanVoice;
   }
 
   /**
-   * Get the best German voice
+   * Unlock/initialise the synthesis engine on the first user gesture by
+   * speaking a silent utterance. Must be called from a user event handler.
    */
-  private getGermanVoice(): SpeechSynthesisVoice | null {
-    // Preferred voices in order
-    const preferred = [
-      'Google Deutsch',
-      'Microsoft Hedda',
-      'Google German',
-      'Microsoft Stefan',
-    ];
+  warmUp(): void {
+    if (this.warmedUp) return;
+    this.warmedUp = true;
 
-    for (const name of preferred) {
-      const voice = this.voices.find(v => v.name.includes(name) && v.lang.startsWith('de'));
-      if (voice) return voice;
-    }
-
-    // Fallback: any German voice
-    return this.voices.find(v => v.lang.startsWith('de')) ?? null;
+    const utterance = new SpeechSynthesisUtterance(' ');
+    utterance.lang = GERMAN_LANG;
+    utterance.voice = this.resolveVoice();
+    utterance.rate = 1.0;
+    utterance.pitch = 1.0;
+    utterance.volume = 0;
+    this.synthesis.speak(utterance);
   }
 
-  async speak(text: string, options?: { slow?: boolean; onEnd?: () => void }): Promise<void> {
+  async speak(text: string, options?: { slow?: boolean; rate?: number; onEnd?: () => void }): Promise<void> {
     return new Promise((resolve, reject) => {
-      // Cancel any ongoing speech
-      this.cancel();
-
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'de-DE';
-      utterance.rate = options?.slow ? 0.6 : 1.0;
+      utterance.lang = GERMAN_LANG;
+      utterance.rate = options?.rate ?? (options?.slow ? 0.6 : 1.0);
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
 
-      const voice = this.getGermanVoice();
+      const voice = this.resolveVoice();
       if (voice) utterance.voice = voice;
 
       this.currentUtterance = utterance;
@@ -85,15 +107,21 @@ export class WebSpeechProvider implements AudioProvider {
         }
       };
 
-      // iOS Safari requires user interaction before speaking
-      // If we're not in a user gesture, this will queue
-      this.synthesis.speak(utterance);
+      // Only flush the queue when something is actually playing. Calling
+      // cancel() unconditionally made Chrome drop the new utterance and wait
+      // for the engine to settle (the 3-4s delay).
+      if (this.synthesis.speaking) {
+        this.synthesis.cancel();
+        // Chrome drops an utterance queued in the same tick as cancel(), so
+        // give the engine one tick to reset before speaking.
+        setTimeout(() => this.synthesis.speak(utterance), 0);
+      } else {
+        this.synthesis.speak(utterance);
+      }
     });
   }
 
   cancel(): void {
-    // Always clear the queue; this is harmless when nothing is speaking and
-    // guarantees a fresh utterance even if the engine state is stale.
     this.synthesis.cancel();
     this.currentUtterance = null;
   }
@@ -127,7 +155,7 @@ export class RecordedAudioProvider implements AudioProvider {
     this.baseUrl = baseUrl;
   }
 
-  async speak(_text: string, _options?: { slow?: boolean; onEnd?: () => void }): Promise<void> {
+  async speak(_text: string, _options?: { slow?: boolean; rate?: number; onEnd?: () => void }): Promise<void> {
     return new Promise(resolve => {
       this.cancel();
 
@@ -155,35 +183,60 @@ export class RecordedAudioProvider implements AudioProvider {
   }
 }
 
+let sharedProvider: WebSpeechProvider | null = null;
+
+/**
+ * Single shared provider so the German voice is selected and cached once per
+ * session instead of once per component.
+ */
+export function getSpeechProvider(): WebSpeechProvider {
+  if (!sharedProvider) {
+    sharedProvider = new WebSpeechProvider();
+  }
+  return sharedProvider;
+}
+
 /**
  * Factory to get the best available provider
  */
 export function createAudioProvider(): AudioProvider {
   if (typeof window !== 'undefined' && window.speechSynthesis) {
-    return new WebSpeechProvider();
+    return getSpeechProvider();
   }
   throw new Error('No audio provider available');
+}
+
+/**
+ * Warm the engine up on the first user touch so the first tap speaks without
+ * the browser's initialisation pause. Called from main.tsx.
+ */
+export function installSpeechWarmup(): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+  const events = ['pointerdown', 'touchstart', 'keydown'] as const;
+  const onFirstTouch = () => {
+    events.forEach(event => window.removeEventListener(event, onFirstTouch));
+    try {
+      getSpeechProvider().warmUp();
+    } catch {
+      // TTS unavailable; speaking will be a no-op.
+    }
+  };
+  events.forEach(event => window.addEventListener(event, onFirstTouch, { passive: true }));
 }
 
 /**
  * Hook for React components to use TTS
  */
 export function useSpeech() {
-  let provider: AudioProvider | null = null;
-
-  const getProvider = (): AudioProvider => {
-    if (!provider) {
-      provider = createAudioProvider();
-    }
-    return provider;
-  };
+  const getProvider = (): AudioProvider => getSpeechProvider();
 
   const speak = (text: string, slow?: boolean) => {
     return getProvider().speak(text, { slow });
   };
 
   const cancel = () => {
-    provider?.cancel();
+    getProvider().cancel();
   };
 
   const isSupported = () => {

@@ -3,6 +3,8 @@ import type { Settings } from '@/types';
 
 export interface SettingsContextType {
   settings: Settings;
+  /** False until the persisted settings have been read from IndexedDB. */
+  loaded: boolean;
   updateSettings: (partial: Partial<Settings>) => Promise<void>;
   toggleTheme: () => void;
   toggleLanguage: () => void;

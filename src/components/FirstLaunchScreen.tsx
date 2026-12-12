@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
+import { LoadingScreen } from '@/components/LoadingScreen';
 
 interface FirstLaunchScreenProps {
   onComplete: () => void;
@@ -8,13 +9,18 @@ interface FirstLaunchScreenProps {
 
 export function FirstLaunchScreen({ onComplete }: FirstLaunchScreenProps) {
   const { t, setLanguage } = useLang();
-  const { updateSettings } = useSettings();
+  const { loaded, updateSettings } = useSettings();
 
   const handleSelectLanguage = async (lang: 'en' | 'hi') => {
     setLanguage(lang);
     await updateSettings({ language: lang });
     onComplete();
   };
+
+  // The picker must never be interactable before saved settings are loaded.
+  if (!loaded) {
+    return <LoadingScreen />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-br from-navy-50 to-navy-100 dark:from-navy-950 dark:to-navy-900 safe-top safe-bottom">

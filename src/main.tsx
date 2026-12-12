@@ -7,6 +7,7 @@ import { initDB } from '@/db/db';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { LangProvider } from '@/contexts/LangContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 async function bootstrap() {
   await initDB();
@@ -14,13 +15,15 @@ async function bootstrap() {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <BrowserRouter>
-        <ThemeProvider>
-          <LangProvider>
-            <SettingsProvider>
-              <AppRoot />
-            </SettingsProvider>
-          </LangProvider>
-        </ThemeProvider>
+        <ErrorBoundary>
+          <ThemeProvider>
+            <LangProvider>
+              <SettingsProvider>
+                <AppRoot />
+              </SettingsProvider>
+            </LangProvider>
+          </ThemeProvider>
+        </ErrorBoundary>
       </BrowserRouter>
     </React.StrictMode>
   );

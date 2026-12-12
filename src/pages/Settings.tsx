@@ -3,6 +3,7 @@ import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 import { useTheme } from '@/contexts/theme';
 import { downloadBackup, importBackup, loadBackupFromFile, getLastBackupTime } from '@/db/backup';
+import { resetAllData } from '@/db/db';
 import { LangToggle } from '@/components/LangToggle';
 
 export function Settings() {
@@ -21,8 +22,13 @@ export function Settings() {
 
   const handleExport = async () => {
     setExporting(true);
+    setImportMessage('');
     try {
       await downloadBackup();
+      setImportMessage(t('settings.exportSuccess'));
+      setLastBackup(getLastBackupTime());
+    } catch {
+      setImportMessage(t('settings.exportFailed'));
     } finally {
       setExporting(false);
     }
@@ -34,10 +40,10 @@ export function Settings() {
     try {
       const backup = await loadBackupFromFile(file);
       await importBackup(backup);
-      setImportMessage(t('common.loading')); // "Import successful"
-      setTimeout(() => setImportMessage(''), 3000);
-    } catch (e) {
-      setImportMessage(t('common.error')); // "Import failed"
+      setImportMessage(t('settings.importSuccess'));
+      setTimeout(() => window.location.reload(), 800);
+    } catch {
+      setImportMessage(t('settings.importFailed'));
     } finally {
       setImporting(false);
     }
@@ -51,9 +57,8 @@ export function Settings() {
   };
 
   const handleReset = async () => {
-    // Reset all data
+    await resetAllData();
     localStorage.clear();
-    // Would need to clear IndexedDB too - simplified
     setShowResetConfirm(false);
     window.location.reload();
   };
@@ -77,7 +82,7 @@ export function Settings() {
             max={100}
             className="input w-24 text-center"
           />
-          <span className="text-gray-500 dark:text-gray-400">{t('common.loading')}</span>
+          <span className="text-gray-500 dark:text-gray-400">{t('settings.dailyGoalHint')}</span>
         </div>
       </section>
 
@@ -129,9 +134,8 @@ export function Settings() {
         </div>
       </section>
 
-      {/* Auto-play Audio */}
+      {/* Audio & Hindi hints */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('common.loading')}</h2>
         <label className="flex items-center gap-3">
           <input
             type="checkbox"
@@ -139,13 +143,8 @@ export function Settings() {
             onChange={e => updateSettings({ autoPlayAudio: e.target.checked })}
             className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
           />
-          <span>{t('common.loading')}</span>
+          <span>{t('settings.autoPlay')}</span>
         </label>
-      </section>
-
-      {/* Show Hindi Pronunciation */}
-      <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('common.loading')}</h2>
         <label className="flex items-center gap-3">
           <input
             type="checkbox"
@@ -153,13 +152,13 @@ export function Settings() {
             onChange={e => updateSettings({ showHindiPronunciation: e.target.checked })}
             className="w-5 h-5 text-primary-600 border-gray-300 rounded focus:ring-primary-500"
           />
-          <span>{t('common.loading')}</span>
+          <span>{t('settings.showHindiPronunciation')}</span>
         </label>
       </section>
 
       {/* Data Export/Import */}
       <section className="card p-4 space-y-3">
-        <h2 className="font-semibold">{t('settings.exportData')} / {t('settings.importData')}</h2>
+        <h2 className="font-semibold">{t('settings.data')}</h2>
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -183,23 +182,28 @@ export function Settings() {
         </div>
 
         {importMessage && (
-          <p className={`text-sm ${importMessage.includes(t('common.error')) ? 'text-error-600' : 'text-success-600'}`}>
+          <p
+            role="status"
+            className={`text-sm ${
+              importMessage === t('settings.importFailed') || importMessage === t('settings.exportFailed')
+                ? 'text-error-600'
+                : 'text-success-600'
+            }`}
+          >
             {importMessage}
           </p>
         )}
 
-        {lastBackup && (
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {t('common.loading')}: {lastBackup.toLocaleString()}
-          </p>
-        )}
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {t('settings.lastBackup')}: {lastBackup ? lastBackup.toLocaleString() : t('settings.noBackup')}
+        </p>
       </section>
 
       {/* Reset Progress */}
       <section className="card p-4 space-y-3 border-l-4 border-error-500">
         <h2 className="font-semibold text-error-600">{t('settings.resetProgress')}</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {t('common.loading')}
+          {t('settings.resetDescription')}
         </p>
         <button
           onClick={() => setShowResetConfirm(true)}
@@ -213,10 +217,10 @@ export function Settings() {
       <section className="card p-4 space-y-2 text-sm text-gray-500 dark:text-gray-400">
         <h2 className="font-semibold text-gray-900 dark:text-gray-100">{t('settings.about')}</h2>
         <p>{t('settings.version')}</p>
-        <p>Dexter - Free German Learning PWA</p>
+        <p>{t('settings.aboutText')}</p>
         <p className="mt-2">
           <a href="DATA_SOURCES.md" className="text-primary-600 hover:underline" target="_blank" rel="noopener">
-            {t('settings.licenses')}
+            {t('settings.licenses')} — {t('settings.licensesHint')}
           </a>
         </p>
       </section>
@@ -227,7 +231,7 @@ export function Settings() {
           <div className="card w-full max-w-md p-6">
             <h3 className="text-lg font-semibold mb-2">{t('settings.resetProgress')}</h3>
             <p className="text-gray-600 dark:text-gray-300 mb-4">
-              {t('common.loading')}
+              {t('settings.resetConfirm')}
             </p>
             <div className="flex gap-2">
               <button onClick={() => setShowResetConfirm(false)} className="btn btn-secondary flex-1">

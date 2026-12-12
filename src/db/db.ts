@@ -149,10 +149,24 @@ export async function searchWords(query: string, level?: string, pos?: string): 
   );
 }
 
+/** Delete all user data and restore default settings. */
+export async function resetAllData(): Promise<void> {
+  await db.transaction('rw', db.progress, db.stats, db.settings, db.speakingAttempts, db.words, async () => {
+    await Promise.all([
+      db.progress.clear(),
+      db.stats.clear(),
+      db.settings.clear(),
+      db.speakingAttempts.clear(),
+      db.words.clear(),
+    ]);
+    await db.settings.put(defaultSettings);
+  });
+}
+
 // Initialize database with default settings
 export async function initDB(): Promise<void> {
-  const settings = await getSettings();
-  if (!settings.id) {
+  const settings = await db.settings.get('user-settings');
+  if (!settings) {
     await db.settings.put(defaultSettings);
   }
 }

@@ -100,6 +100,24 @@ const translations: Record<Language, Record<string, string>> = {
     'settings.about': 'About',
     'settings.version': 'Version 0.1.0',
     'settings.licenses': 'Data Licenses',
+    'settings.licensesHint': 'Vocabulary sources and licenses',
+    'settings.dailyGoalHint': 'Cards per day',
+    'settings.autoPlay': 'Auto-play pronunciation',
+    'settings.showHindiPronunciation': 'Show Hindi pronunciation hints',
+    'settings.data': 'Backup & Restore',
+    'settings.exportSuccess': 'Progress exported successfully',
+    'settings.exportFailed': 'Export failed. Please try again.',
+    'settings.importSuccess': 'Progress imported. Reloading...',
+    'settings.importFailed': 'Import failed. Check the backup file.',
+    'settings.lastBackup': 'Last backup',
+    'settings.noBackup': 'No backup yet',
+    'settings.resetDescription': 'Deletes all learning progress on this device and restores the default settings.',
+    'settings.resetConfirm': 'Reset everything? This cannot be undone.',
+    'settings.aboutText': 'Dexter is a free, offline-capable German learning app for Hindi and English speakers.',
+
+    // AI
+    'ai.explain': 'Explain with AI',
+    'ai.error': 'AI explanation is unavailable right now.',
 
     // Common
     'common.loading': 'Loading...',
@@ -236,6 +254,24 @@ const translations: Record<Language, Record<string, string>> = {
     'settings.about': 'के बारे में',
     'settings.version': 'संस्करण 0.1.0',
     'settings.licenses': 'डेटा लाइसेंस',
+    'settings.licensesHint': 'शब्दावली स्रोत और लाइसेंस',
+    'settings.dailyGoalHint': 'प्रतिदिन कार्ड',
+    'settings.autoPlay': 'उच्चारण अपने आप चलाएँ',
+    'settings.showHindiPronunciation': 'हिंदी उच्चारण संकेत दिखाएँ',
+    'settings.data': 'बैकअप और रिस्टोर',
+    'settings.exportSuccess': 'प्रगति सफलतापूर्वक निर्यात हुई',
+    'settings.exportFailed': 'निर्यात विफल। फिर से कोशिश करें।',
+    'settings.importSuccess': 'प्रगति आयात हुई। रीलोड हो रहा है...',
+    'settings.importFailed': 'आयात विफल। बैकअप फ़ाइल जाँचें।',
+    'settings.lastBackup': 'पिछला बैकअप',
+    'settings.noBackup': 'अभी कोई बैकअप नहीं',
+    'settings.resetDescription': 'इस डिवाइस की सारी सीखने की प्रगति हट जाएगी और सेटिंग्स डिफ़ॉल्ट हो जाएँगी।',
+    'settings.resetConfirm': 'सब कुछ रीसेट करें? इसे वापस नहीं लाया जा सकता।',
+    'settings.aboutText': 'Dexter हिंदी और अंग्रेज़ी बोलने वालों के लिए एक मुफ़्त, ऑफ़लाइन जर्मन सीखने वाला ऐप है।',
+
+    // AI
+    'ai.explain': 'AI से समझें',
+    'ai.error': 'AI व्याख्या अभी उपलब्ध नहीं है।',
 
     // Common
     'common.loading': 'लोड हो रहा है...',

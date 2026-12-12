@@ -1,0 +1,12 @@
+name = "dexter-ai"
+main = "api/worker.ts"
+compatibility_date = "2026-01-01"
+
+# Set secrets with:
+#   wrangler secret put OPENAI_API_KEY
+#
+# Optional plain variables:
+# [vars]
+# OPENAI_BASE_URL = "https://api.openai.com/v1"
+# OPENAI_MODEL = "gpt-4o-mini"
+# ALLOWED_ORIGIN = "https://sanjeev210.github.io"

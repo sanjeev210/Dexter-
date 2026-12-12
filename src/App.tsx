@@ -27,7 +27,7 @@ export function App() {
   const location = useLocation();
 
   // Show bottom nav on main pages only
-  const showBottomNav = ['/', '/alphabet', '/learn', '/practice', '/stats', '/speaking'].some(
+  const showBottomNav = ['/', '/alphabet', '/learn', '/practice', '/stats', '/speaking', '/settings'].some(
     path => location.pathname.startsWith(path)
   );
 

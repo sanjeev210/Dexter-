@@ -3,6 +3,7 @@ import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 import type { Word } from '@/types';
 import { SpeakButton } from './SpeakButton';
+import { AiExplain } from './AiExplain';
 
 interface FlashcardProps {
   word: Word;
@@ -100,6 +101,10 @@ export function Flashcard({ word, onGrade, isLast, autoPlayAudio = false }: Flas
               <p className="text-xl font-semibold">
                 {language === 'hi' ? word.meaning_hi : word.meaning_en}
               </p>
+            </div>
+
+            <div className="w-full">
+              <AiExplain word={word} />
             </div>
 
             {word.example_de && (

@@ -9,6 +9,7 @@ import { LangProvider } from '@/contexts/LangContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { installSpeechWarmup } from '@/lib/speech';
+import { installAudioPreload } from '@/lib/audio';
 
 async function bootstrap() {
   await initDB();
@@ -29,8 +30,9 @@ async function bootstrap() {
     </React.StrictMode>
   );
 
-  // Warm the TTS engine on the first user touch so the first play tap is fast.
+  // Warm the TTS engine and preload letter/example audio on the first touch.
   installSpeechWarmup();
+  installAudioPreload();
 
   // Register service worker
   if ('serviceWorker' in navigator) {

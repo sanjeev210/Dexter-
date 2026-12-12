@@ -4,11 +4,16 @@ import { useLang } from '@/contexts/lang';
 import { ALPHABET } from '@/data/alphabet';
 import { LangToggle } from '@/components/LangToggle';
 import { getSpeechProvider } from '@/lib/speech';
+import { hasLetterAudio, letterAudioUrl, playAudioFile } from '@/lib/audio';
 
 export function Alphabet() {
   const { t } = useLang();
 
-  const playLetter = (letter: string) => {
+  const playLetter = async (letter: string) => {
+    if (hasLetterAudio(letter)) {
+      const played = await playAudioFile(letterAudioUrl(letter));
+      if (played) return;
+    }
     getSpeechProvider()
       .speak(letter, { rate: 0.7 })
       .catch(() => {

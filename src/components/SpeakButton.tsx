@@ -3,6 +3,7 @@ import { SpeakerHigh, Waveform } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
 import { useSettings } from '@/contexts/settings';
 import { getSpeechProvider } from '@/lib/speech';
+import { exampleAudioUrl, hasExampleAudio, playAudioFile } from '@/lib/audio';
 
 interface SpeakButtonProps {
   text: string;
@@ -40,6 +41,12 @@ export function SpeakButton({
     if (speaking) return;
     setSpeaking(true);
     try {
+      // Pre-generated files exist only for alphabet example words and are
+      // recorded at normal speed, so slow mode still uses speech synthesis.
+      if (!slowMode && hasExampleAudio(text)) {
+        const played = await playAudioFile(exampleAudioUrl(text), onEnd);
+        if (played) return;
+      }
       await getSpeechProvider().speak(text, { slow: slowMode, onEnd });
     } catch {
       // Playback failed or was unsupported; the button still resets below.

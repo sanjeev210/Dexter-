@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Alphabet } from '@/pages/Alphabet';
 import { LangProvider } from '@/contexts/LangContext';
 import { ALPHABET } from '@/data/alphabet';
@@ -52,14 +52,31 @@ describe('Alphabet screen', () => {
     expect(ipa.className).toContain('text-ellipsis');
   });
 
-  it('plays the letter when its card is tapped', () => {
+  it('falls back to speech synthesis when the letter file is missing', async () => {
     renderAlphabet();
 
     fireEvent.click(screen.getByTestId('alphabet-card-Y'));
 
     const speak = vi.mocked(window.speechSynthesis.speak);
-    expect(speak).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(speak).toHaveBeenCalledTimes(1));
     expect(speak.mock.calls[0][0].text).toBe('Y');
     expect(speak.mock.calls[0][0].lang).toBe('de-DE');
+  });
+
+  it('plays the pre-generated letter file when it loads', async () => {
+    const play = vi
+      .spyOn(window.HTMLMediaElement.prototype, 'play')
+      .mockImplementation(function (this: HTMLMediaElement) {
+        queueMicrotask(() => this.dispatchEvent(new Event('ended')));
+        return Promise.resolve();
+      });
+
+    renderAlphabet();
+    fireEvent.click(screen.getByTestId('alphabet-card-Y'));
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(vi.mocked(window.speechSynthesis.speak)).not.toHaveBeenCalled();
+    play.mockRestore();
   });
 });

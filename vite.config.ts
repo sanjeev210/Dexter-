@@ -33,7 +33,7 @@ const pwaPlugin = isTermux ? null : VitePWA({
     dir: 'ltr'
   },
   workbox: {
-    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
+    globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,mp3}'],
     runtimeCaching: [
       {
         urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

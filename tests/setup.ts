@@ -68,6 +68,17 @@ Object.defineProperty(window, 'webkitSpeechRecognition', {
   writable: true,
 });
 
+// happy-dom cannot load media. Default to a failed load so components take
+// their speechSynthesis fallback; individual tests can override play().
+Object.defineProperty(window.HTMLMediaElement.prototype, 'play', {
+  configurable: true,
+  writable: true,
+  value: vi.fn(function (this: HTMLMediaElement) {
+    this.dispatchEvent(new Event('error'));
+    return Promise.reject(new DOMException('Media playback not supported', 'NotSupportedError'));
+  }),
+});
+
 // Mock localStorage
 const localStorageMock = {
   getItem: vi.fn(),

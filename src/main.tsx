@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { App } from './App';
+import { AppRoot } from './AppRoot';
 import './index.css';
 import { initDB } from '@/db/db';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -17,7 +17,7 @@ async function bootstrap() {
         <ThemeProvider>
           <LangProvider>
             <SettingsProvider>
-              <App />
+              <AppRoot />
             </SettingsProvider>
           </LangProvider>
         </ThemeProvider>

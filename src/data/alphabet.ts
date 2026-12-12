@@ -26,7 +26,7 @@ export const ALPHABET: AlphabetLetter[] = [
   { letter: 'F', name: 'F', ipa: 'ɛf', examples: ['Fisch', 'Fenster'] },
   { letter: 'G', name: 'G', ipa: 'ɡeː', examples: ['Garten', 'Glas'] },
   { letter: 'H', name: 'H', ipa: 'haː', examples: ['Haus', 'Hand'] },
-  { letter: 'I', name: 'I', ipa: 'iː', examples: ['Igel', 'Ist'] },
+  { letter: 'I', name: 'I', ipa: 'iː', examples: ['Igel'] },
   { letter: 'J', name: 'J', ipa: 'jɔt', examples: ['Joghurt', 'Job'] },
   { letter: 'K', name: 'K', ipa: 'kaː', examples: ['Katze', 'Kiste'] },
   { letter: 'L', name: 'L', ipa: 'ɛl', examples: ['Lamm', 'Licht'] },

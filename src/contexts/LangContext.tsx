@@ -13,6 +13,13 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.speaking': 'Speaking',
     'nav.settings': 'Settings',
 
+    // First launch
+    'firstLaunch.title': "What's your native language?",
+    'firstLaunch.subtitle': 'Choose the language for word meanings.',
+    'firstLaunch.english': 'English',
+    'firstLaunch.hindi': 'हिन्दी',
+    'firstLaunch.changeLater': 'Change anytime in Settings.',
+
     // Home
     'home.dailyGoal': 'Daily Goal',
     'home.streak': 'Streak',
@@ -178,6 +185,13 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.stats': 'आंकड़े',
     'nav.speaking': 'बोलना',
     'nav.settings': 'सेटिंग्स',
+
+    // First launch
+    'firstLaunch.title': "What's your native language?",
+    'firstLaunch.subtitle': 'Choose the language for word meanings.',
+    'firstLaunch.english': 'English',
+    'firstLaunch.hindi': 'हिन्दी',
+    'firstLaunch.changeLater': 'Change anytime in Settings.',
 
     // Home
     'home.dailyGoal': 'दैनिक लक्ष्य',

@@ -117,7 +117,7 @@ export function Home() {
 
         {todayStat && todayStat.cardsReviewed >= settings.dailyGoal && (
           <p className="mt-3 text-success-400 font-medium">
-            {t('practice.correct')}!
+            {t('practice.correct')}
           </p>
         )}
       </section>

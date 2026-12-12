@@ -165,10 +165,6 @@ export function Practice() {
           <LangToggle />
         </header>
 
-        <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
-          {t('practice.question', { current: 1, total: 20 })}
-        </p>
-
         <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           {MODES.map(({ mode, label, icon }) => (
             <button

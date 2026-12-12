@@ -50,13 +50,40 @@ test.describe('Dexter PWA - Smoke Tests', () => {
     await expect(page.locator('button:has-text("ß")')).toBeVisible();
   });
 
-  test('alphabet letter detail opens on click', async ({ page }) => {
+  test('alphabet grid stays inside 360px and cards are square', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/alphabet');
-    await page.click('button:has-text("A")');
 
-    // Check detail view opens
-    await expect(page.locator('text=Examples')).toBeVisible();
-    await expect(page.locator('text=Apfel')).toBeVisible();
+    const grid = page.getByTestId('alphabet-grid');
+    await expect(grid).toBeVisible();
+
+    const columns = await grid.evaluate(el =>
+      getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length
+    );
+    expect(columns).toBe(4);
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasHorizontalOverflow).toBe(false);
+
+    const card = page.getByTestId('alphabet-card-Y');
+    const box = await card.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.abs((box?.width ?? 0) - (box?.height ?? 0))).toBeLessThanOrEqual(1);
+
+    const ipaFits = await page
+      .getByTestId('alphabet-ipa-Y')
+      .evaluate(el => el.scrollWidth <= el.clientWidth + 1);
+    expect(ipaFits).toBe(true);
+  });
+
+  test('tapping an alphabet card plays it without opening a modal', async ({ page }) => {
+    await page.goto('/alphabet');
+    await page.getByTestId('alphabet-card-A').click();
+
+    await expect(page.locator('text=Examples')).toHaveCount(0);
+    await expect(page.getByTestId('alphabet-card-A')).toBeVisible();
   });
 
   test('learn page shows level picker', async ({ page }) => {

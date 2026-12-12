@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
-import { X } from '@phosphor-icons/react';
+import React from 'react';
+import { SpeakerHigh } from '@phosphor-icons/react';
 import { useLang } from '@/contexts/lang';
-import { ALPHABET, ALPHABET_WITH_HINTS } from '@/data/alphabet';
-import { SpeakButton } from '@/components/SpeakButton';
+import { ALPHABET } from '@/data/alphabet';
 import { LangToggle } from '@/components/LangToggle';
 
 export function Alphabet() {
   const { t } = useLang();
-  const [showDetails, setShowDetails] = useState<string | null>(null);
+
+  const playLetter = (letter: string) => {
+    if (!('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(letter);
+    utterance.lang = 'de-DE';
+    utterance.rate = 0.7;
+    utterance.pitch = 1;
+    utterance.volume = 1;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
 
   return (
     <div className="min-h-screen pb-24 safe-top pt-4 px-4 space-y-6">
@@ -20,73 +29,37 @@ export function Alphabet() {
         {t('alphabet.tapToHear')}
       </p>
 
-      <div className="grid grid-cols-7 gap-2">
-        {ALPHABET_WITH_HINTS.map(letter => (
+      <div
+        data-testid="alphabet-grid"
+        className="grid grid-cols-3 min-[360px]:grid-cols-4 gap-2"
+      >
+        {ALPHABET.map(letter => (
           <button
             key={letter.letter}
-            onClick={() => setShowDetails(showDetails === letter.letter ? null : letter.letter)}
-            className={`card p-3 flex flex-col items-center gap-2 transition-all ${
-              showDetails === letter.letter
-                ? 'ring-2 ring-primary-500 bg-primary-50 dark:bg-primary-900/20'
-                : 'hover:shadow-md'
-            }`}
-            aria-expanded={showDetails === letter.letter}
+            type="button"
+            onClick={() => playLetter(letter.letter)}
+            className="relative aspect-square min-w-0 overflow-hidden card p-1.5 flex flex-col items-center justify-center text-center transition-transform active:scale-95 hover:shadow-card"
+            aria-label={`${letter.letter} (${letter.ipa})`}
+            data-testid={`alphabet-card-${letter.letter}`}
           >
-            <SpeakButton text={letter.letter} size="md" slow />
-            <span className="text-xl font-bold">{letter.letter}</span>
-            <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+            <SpeakerHigh
+              weight="duotone"
+              size={12}
+              className="absolute right-1.5 top-1.5 text-navy-400 dark:text-navy-500"
+              aria-hidden="true"
+            />
+            <span className="text-3xl font-bold leading-none text-navy-900 dark:text-navy-50">
+              {letter.letter}
+            </span>
+            <span
+              className="mt-1 block max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[11px] leading-tight text-navy-500 dark:text-navy-400"
+              data-testid={`alphabet-ipa-${letter.letter}`}
+            >
               /{letter.ipa}/
             </span>
           </button>
         ))}
       </div>
-
-      {/* Detail Modal/Expansion */}
-      {showDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="card w-full max-w-md p-6 relative animate-flip-in">
-            <button
-              onClick={() => setShowDetails(null)}
-              className="absolute top-2 right-2 p-1 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-              aria-label="Close"
-            >
-              <X weight="bold" size={20} />
-            </button>
-
-            <div className="text-center space-y-4">
-              <SpeakButton text={showDetails} size="lg" slow />
-              <span className="text-5xl font-bold">{showDetails}</span>
-              <div className="space-y-2">
-                <p className="text-lg font-mono text-gray-600 dark:text-gray-300">
-                  /{ALPHABET.find(l => l.letter === showDetails)?.ipa}/
-                </p>
-                {ALPHABET.find(l => l.letter === showDetails)?.hindiApprox && (
-                  <p className="text-lg font-devanagari text-hindi-600 dark:text-hindi-400">
-                    {ALPHABET.find(l => l.letter === showDetails)!.hindiApprox}
-                  </p>
-                )}
-              </div>
-
-              <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                  {t('alphabet.examples')}
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {ALPHABET.find(l => l.letter === showDetails)?.examples.map((ex, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setShowDetails(null)}
-                      className="btn btn-secondary text-sm"
-                    >
-                      {ex}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

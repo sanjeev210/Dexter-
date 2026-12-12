@@ -11,16 +11,6 @@ const UMLAUT_MAP: Record<string, string> = {
   'Ü': 'Ue',
 };
 
-const REVERSE_UMLAUT_MAP: Record<string, string> = {
-  'ae': 'ä',
-  'oe': 'ö',
-  'ue': 'ü',
-  'ss': 'ß',
-  'Ae': 'Ä',
-  'Oe': 'Ö',
-  'Ue': 'Ü',
-};
-
 /**
  * Normalize a string for comparison:
  * - Lowercase
@@ -33,7 +23,7 @@ export function normalize(text: string): string {
   return text
     .toLowerCase()
     .trim()
-    .replace(/[.,!?;:()\[\]{}""''–—]/g, '')
+    .replace(/[.,!?;:()[\]{}""''–—]/g, '')
     .replace(/\s+/g, ' ');
 }
 
@@ -93,9 +83,9 @@ export function extractArticle(text: string): { article: 'der' | 'die' | 'das' |
 /**
  * Normalize for article quiz: just the article
  */
-export function normalizeArticle(text: string): 'der' | 'die' | 'das' | 'null' {
+export function normalizeArticle(text: string): 'der' | 'die' | 'das' | null {
   const { article } = extractArticle(text);
-  return article ?? 'null';
+  return article;
 }
 
 /**

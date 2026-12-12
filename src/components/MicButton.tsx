@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 
 type MicState = 'idle' | 'listening' | 'processing' | 'error' | 'denied' | 'unsupported';
 
@@ -47,20 +47,18 @@ export function MicButton({
   const [state, setState] = useState<MicState>('idle');
   const [supported, setSupported] = useState(true);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const animationFrameRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const win = window as Window & { SpeechRecognition?: any; webkitSpeechRecognition?: any };
-    const SpeechRecognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
+    if (!SpeechRecognitionCtor) {
       setSupported(false);
       setState('unsupported');
       onStateChange('unsupported');
       return;
     }
 
-    const recognition = new SpeechRecognition();
+    const recognition = new SpeechRecognitionCtor();
     recognition.continuous = false;
     recognition.interimResults = true;
     recognition.lang = lang;
@@ -71,7 +69,7 @@ export function MicButton({
       onStateChange('listening');
     };
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event: SpeechRecognitionEvent) => {
       const results: { transcript: string; confidence: number }[] = [];
       let finalTranscript = '';
 
@@ -95,7 +93,7 @@ export function MicButton({
       }
     };
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       let errorState: MicState = 'error';
       let errorMessage = event.error;
 
@@ -131,7 +129,7 @@ export function MicButton({
     if (!supported || disabled || state !== 'idle') return;
     try {
       recognitionRef.current?.start();
-    } catch (e) {
+    } catch {
       setState('error');
       onError(t('speaking.micDenied'));
     }

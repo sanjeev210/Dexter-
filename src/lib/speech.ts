@@ -92,9 +92,9 @@ export class WebSpeechProvider implements AudioProvider {
   }
 
   cancel(): void {
-    if (this.synthesis.speaking || this.synthesis.pending) {
-      this.synthesis.cancel();
-    }
+    // Always clear the queue; this is harmless when nothing is speaking and
+    // guarantees a fresh utterance even if the engine state is stale.
+    this.synthesis.cancel();
     this.currentUtterance = null;
   }
 
@@ -127,8 +127,8 @@ export class RecordedAudioProvider implements AudioProvider {
     this.baseUrl = baseUrl;
   }
 
-  async speak(text: string, options?: { slow?: boolean; onEnd?: () => void }): Promise<void> {
-    return new Promise((resolve, reject) => {
+  async speak(_text: string, _options?: { slow?: boolean; onEnd?: () => void }): Promise<void> {
+    return new Promise(resolve => {
       this.cancel();
 
       // In a real implementation, we'd look up the word ID from text

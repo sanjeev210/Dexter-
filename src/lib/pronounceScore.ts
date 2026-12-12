@@ -1,6 +1,6 @@
 /** Pronunciation scoring using word-level Levenshtein comparison */
 
-import type { WordResult, PronunciationScorer, PronunciationResult, RecognitionResult } from '@/types';
+import type { WordResult, PronunciationScorer, PronunciationResult } from '@/types';
 import { normalizeGerman, levenshteinDistance, similarityRatio } from './normalize';
 
 /**
@@ -107,17 +107,14 @@ function scoreAlternative(expected: string, recognized: string): { score: number
 
   const wordResults = alignWords(expectedWords, recognizedWords);
 
-  // Calculate word-level similarity average
+  // Sum similarity of expected words and divide by the longer side, so
+  // missing and extra words both lower the score naturally.
   const matchedWords = wordResults.filter(w => w.status !== 'extra');
   const totalSimilarity = matchedWords.reduce((sum, w) => sum + w.similarity, 0);
-  const avgSimilarity = matchedWords.length > 0 ? totalSimilarity / matchedWords.length : 0;
+  const denominator = Math.max(expectedWords.length, recognizedWords.length, 1);
+  const avgSimilarity = totalSimilarity / denominator;
 
-  // Penalty for missing/extra words
-  const missingCount = wordResults.filter(w => w.status === 'missing').length;
-  const extraCount = wordResults.filter(w => w.status === 'extra').length;
-  const penalty = (missingCount + extraCount) * 0.1;
-
-  const score = Math.max(0, Math.min(100, Math.round((avgSimilarity - penalty) * 100)));
+  const score = Math.max(0, Math.min(100, Math.round(avgSimilarity * 100)));
 
   return { score, wordResults };
 }
@@ -175,7 +172,7 @@ export function scorePronunciation(
  * WebSpeechRecognizer implements basic PronunciationScorer using text comparison
  */
 export class WebSpeechRecognizer implements PronunciationScorer {
-  async score(expected: string, _audio: Blob | AudioBuffer): Promise<PronunciationResult> {
+  async score(_expected: string, _audio: Blob | AudioBuffer): Promise<PronunciationResult> {
     // This is a placeholder - actual scoring happens via scorePronunciation
     // using RecognitionResult from SpeechRecognition
     // The audio parameter is for future cloud phoneme-level service

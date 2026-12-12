@@ -1,15 +1,7 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import type { Settings } from '@/types';
 import { getSettings, updateSettings as updateSettingsDB } from '@/db/db';
-
-interface SettingsContextType {
-  settings: Settings;
-  updateSettings: (partial: Partial<Settings>) => Promise<void>;
-  toggleTheme: () => void;
-  toggleLanguage: () => void;
-}
-
-const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
+import { SettingsContext } from './settings';
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>({
@@ -70,10 +62,4 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       {children}
     </SettingsContext.Provider>
   );
-}
-
-export function useSettings() {
-  const context = useContext(SettingsContext);
-  if (!context) throw new Error('useSettings must be used within SettingsProvider');
-  return context;
 }

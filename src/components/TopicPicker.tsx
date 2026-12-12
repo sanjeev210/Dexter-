@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 
 interface TopicPickerProps {
   topics: string[];
@@ -16,7 +16,7 @@ export function TopicPicker({
   currentTopic,
   columns = 2,
 }: TopicPickerProps) {
-  const { t, language } = useLang();
+  const { t } = useLang();
 
   if (topics.length === 0) {
     return (

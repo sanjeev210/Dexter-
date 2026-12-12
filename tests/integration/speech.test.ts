@@ -1,8 +1,18 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+interface MockUtterance {
+  text: string;
+  lang: string;
+  rate: number;
+  voice?: SpeechSynthesisVoice | null;
+  onend?: (() => void) | null;
+}
+
 // Mock SpeechSynthesis
 const mockSpeechSynthesis = {
-  speak: vi.fn(),
+  speak: vi.fn((utterance: MockUtterance) => {
+    queueMicrotask(() => utterance.onend?.());
+  }),
   cancel: vi.fn(),
   getVoices: vi.fn(() => [
     { name: 'Google Deutsch', lang: 'de-DE', voiceURI: 'Google Deutsch' },

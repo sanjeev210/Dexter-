@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 import { normalizeGerman } from '@/lib/normalize';
 
 interface TypingInputProps {

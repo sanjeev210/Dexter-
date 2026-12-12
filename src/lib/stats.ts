@@ -9,8 +9,9 @@ function todayStr(d = new Date()): string {
 }
 
 function addDaysStr(dateStr: string, days: number): string {
-  const d = new Date(dateStr + 'T00:00:00');
-  d.setDate(d.getDate() + days);
+  // Work in UTC so the result does not shift in positive/negative timezones.
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().split('T')[0];
 }
 
@@ -33,7 +34,7 @@ export function calculateStreak(stats: DailyStat[]): StreakResult {
   }
 
   let current = 0;
-  let cursor = todayStr();
+  const cursor = todayStr();
 
   // Streak continues if today not yet active (don't break before day ends)
   if (!activeDays.has(cursor)) {
@@ -59,6 +60,7 @@ export function calculateStreak(stats: DailyStat[]): StreakResult {
   if (activeDays.size > 0) {
     const sorted = Array.from(activeDays).sort();
     let run = 1;
+    longest = 1;
     for (let i = 1; i < sorted.length; i++) {
       if (addDaysStr(sorted[i - 1], 1) === sorted[i]) {
         run++;

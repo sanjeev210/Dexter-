@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { validateWords } from '@/lib/vocabSchema';
 import type { Word } from '@/types';
 
 const validWord: Word = {
@@ -19,58 +20,68 @@ const validWord: Word = {
   needs_review: false,
 };
 
-const invalidWords: Word[] = [
-  // Missing required fields
-  { ...validWord, id: '', lemma: 'Test' },
-  { ...validWord, id: 'test_noun_2', lemma: '', article: 'das' },
-  { ...validWord, id: 'test_noun_3', lemma: 'Test', article: 'invalid' as any },
-  // Noun without plural
-  { ...validWord, id: 'test_noun_4', lemma: 'Test', article: 'der', plural: undefined },
-  // Verb without perfekt
-  { ...validWord, id: 'test_verb_1', lemma: 'testen', article: 'null', pos: 'verb', perfekt: undefined },
-];
+function validate(words: unknown[]) {
+  return validateWords(words, 'A1');
+}
 
 describe('Vocabulary Validation', () => {
-  it('validates required fields', () => {
-    expect(validWord.id).toBeTruthy();
-    expect(validWord.lemma).toBeTruthy();
-    expect(['der', 'die', 'das', 'null']).toContain(validWord.article);
-    expect(validWord.pos).toBeTruthy();
-    expect(validWord.ipa).toBeTruthy();
-    expect(['A0', 'A1', 'A2', 'B1', 'B2', 'C1']).toContain(validWord.level);
-    expect(validWord.meaning_en).toBeTruthy();
-    expect(validWord.meaning_hi).toBeTruthy();
-    expect(validWord.example_de).toBeTruthy();
-    expect(validWord.example_en).toBeTruthy();
-    expect(validWord.example_hi).toBeTruthy();
-    expect(Array.isArray(validWord.tags)).toBe(true);
-    expect(typeof validWord.needs_review).toBe('boolean');
+  it('accepts a complete noun entry', () => {
+    expect(validate([validWord]).errors).toEqual([]);
+  });
+
+  it('rejects missing required fields', () => {
+    const { errors } = validate([{ ...validWord, id: '', lemma: '', meaning_hi: '  ' }]);
+    expect(errors.some(error => error.includes('"id"'))).toBe(true);
+    expect(errors.some(error => error.includes('"lemma"'))).toBe(true);
+    expect(errors.some(error => error.includes('"meaning_hi"'))).toBe(true);
+  });
+
+  it('rejects the string "null" as an article', () => {
+    const { errors } = validate([{ ...validWord, pos: 'verb', article: 'null', plural: undefined, perfekt: 'hat getestet' }]);
+    expect(errors.some(error => error.includes('article must be omitted'))).toBe(true);
+  });
+
+  it('requires an article on nouns', () => {
+    const { errors } = validate([{ ...validWord, article: undefined }]);
+    expect(errors.some(error => error.includes('noun is missing article'))).toBe(true);
   });
 
   it('requires plural for nouns', () => {
-    expect(validWord.plural).toBeTruthy();
-    invalidWords.forEach(w => {
-      if (w.pos === 'noun' && w.id !== 'test_noun_3') {
-        expect(w.plural).toBeFalsy();
-      }
-    });
+    const { errors } = validate([{ ...validWord, plural: undefined }]);
+    expect(errors.some(error => error.includes('noun is missing plural'))).toBe(true);
   });
 
-  it('requires perfekt for verbs', () => {
-    const verb = invalidWords.find(w => w.pos === 'verb');
-    expect(verb?.perfekt).toBeFalsy();
+  it('requires Perfekt for verbs', () => {
+    const verb: Word = {
+      ...validWord,
+      id: 'testen_verb_1',
+      lemma: 'testen',
+      article: undefined,
+      pos: 'verb',
+      plural: undefined,
+      perfekt: undefined,
+    };
+    const { errors } = validate([verb]);
+    expect(errors.some(error => error.includes('verb is missing Perfekt'))).toBe(true);
   });
 
-  it('validates article values', () => {
-    const invalidArticle = invalidWords.find(w => w.article === 'invalid' as any);
-    expect(invalidArticle).toBeTruthy();
-    expect(['der', 'die', 'das', 'null']).not.toContain(invalidArticle?.article);
+  it('rejects invalid articles and levels', () => {
+    const invalidArticle = { ...validWord, article: 'invalid' as Word['article'] };
+    const invalidLevel = { ...validWord, level: 'Z9' as Word['level'] };
+    const { errors } = validate([invalidArticle, invalidLevel]);
+    expect(errors.some(error => error.includes('invalid article'))).toBe(true);
+    expect(errors.some(error => error.includes('invalid level'))).toBe(true);
   });
 
-  it('checks for duplicate IDs', () => {
-    const words = [validWord, { ...validWord, id: 'test_noun_1' }];
-    const ids = words.map(w => w.id);
-    const uniqueIds = new Set(ids);
-    expect(uniqueIds.size).toBeLessThan(ids.length);
+  it('rejects duplicate ids across the same and other level files', () => {
+    const seenIds = new Set<string>();
+    validateWords([validWord], 'A1', seenIds);
+    const second = validateWords([{ ...validWord, level: 'A2' }], 'A2', seenIds);
+    expect(second.errors.some(error => error.includes('duplicate id'))).toBe(true);
+  });
+
+  it('rejects id/pos mismatches', () => {
+    const { errors } = validate([{ ...validWord, id: 'test_noun_1', pos: 'interjection', article: undefined, plural: undefined }]);
+    expect(errors.some(error => error.includes('id/pos mismatch'))).toBe(true);
   });
 });

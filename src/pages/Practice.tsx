@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 import { loadAllLevels } from '@/data/loader';
-import { getDueCards, getAllCards } from '@/db/db';
+import { getDueCards } from '@/db/db';
 import { generateSession } from '@/lib/quiz';
 import { ChoiceQuiz } from '@/components/ChoiceQuiz';
 import { TypingInput } from '@/components/TypingInput';
@@ -11,7 +11,7 @@ import { MicButton } from '@/components/MicButton';
 import { SpeakFeedback } from '@/components/SpeakFeedback';
 import { GradeButtons } from '@/components/GradeButtons';
 import { LangToggle } from '@/components/LangToggle';
-import type { Word, QuizQuestion, QuizMode } from '@/types';
+import type { Word, QuizQuestion, QuizMode, PronunciationResult, PronunciationHint } from '@/types';
 import { updateSrs, createInitialCard } from '@/lib/srs';
 import { upsertCard, getCard, incrementStat, addSpeakAttempt } from '@/db/db';
 import { scorePronunciation } from '@/lib/pronounceScore';
@@ -27,14 +27,20 @@ const MODES: { mode: QuizMode; label: string; icon: React.ReactNode }[] = [
 ];
 
 export function Practice() {
-  const { t, language } = useLang();
+  const { t } = useLang();
   const [selectedModes, setSelectedModes] = useState<QuizMode[]>(MODES.map(m => m.mode));
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [score, setScore] = useState({ correct: 0, total: 0 });
+  const [, setScore] = useState({ correct: 0, total: 0 });
   const [showResult, setShowResult] = useState(false);
   const [userAnswer, setUserAnswer] = useState<string | null>(null);
-  const [speakResult, setSpeakResult] = useState<{ expected: string; recognized: string; score: number; wordResults: any[]; verdict: any; hint?: any } | null>(null);
+  const [speakResult, setSpeakResult] = useState<
+    (PronunciationResult & {
+      expected: string;
+      recognized: string;
+      hint?: PronunciationHint;
+    }) | null
+  >(null);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [words, setWords] = useState<Word[]>([]);
 
@@ -44,7 +50,7 @@ export function Practice() {
 
   const loadWords = async () => {
     const levels = await loadAllLevels();
-    let allWords: Word[] = [];
+    const allWords: Word[] = [];
     for (const levelWords of Object.values(levels)) {
       allWords.push(...levelWords);
     }
@@ -236,8 +242,8 @@ export function Practice() {
             onSelect={handleAnswer}
             disabled={showResult}
             showResult={showResult}
-            correctArticle={currentQuestion.correctAnswer as any}
-            userAnswer={userAnswer as any}
+            correctArticle={currentQuestion.correctAnswer as 'der' | 'die' | 'das'}
+            userAnswer={userAnswer as 'der' | 'die' | 'das' | null}
           />
         );
       case 'listening':
@@ -334,7 +340,7 @@ export function Practice() {
               </p>
             )}
             <GradeButtons
-              onGrade={async (grade) => {
+              onGrade={async () => {
                 // SRS already handled in handleAnswer
               }}
               disabled={isLast}

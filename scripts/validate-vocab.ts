@@ -1,148 +1,69 @@
 #!/usr/bin/env node
-// Validate vocabulary JSON files
+// Validate vocabulary JSON files against the shared schema.
 
 import { readFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { validateLevelFiles, type LevelFile } from '../src/lib/vocabSchema';
+import type { Level } from '../src/types';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const levelsDir = resolve(__dirname, '../src/data/levels');
+const TARGETS: Record<Level, number> = {
+  A0: 300,
+  A1: 800,
+  A2: 1200,
+  B1: 1800,
+  B2: 1700,
+  C1: 1200,
+};
 
-interface Word {
-  id: string;
-  lemma: string;
-  article: 'der' | 'die' | 'das' | 'null';
-  pos: string;
-  plural?: string;
-  perfekt?: string;
-  separable?: boolean;
-  irregular?: boolean;
-  ipa: string;
-  level: 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
-  topic: string;
-  meaning_en: string;
-  meaning_hi: string;
-  example_de: string;
-  example_en: string;
-  example_hi: string;
-  tags: string[];
-  needs_review: boolean;
-}
+function main(): void {
+  const files = readdirSync(levelsDir)
+    .filter(file => file.endsWith('.json'))
+    .sort();
 
-const REQUIRED_FIELDS = ['id', 'lemma', 'article', 'pos', 'ipa', 'level', 'topic', 'meaning_en', 'meaning_hi', 'example_de', 'example_en', 'example_hi', 'tags', 'needs_review'];
-const VALID_ARTICLES = ['der', 'die', 'das', 'null'];
-const VALID_LEVELS = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
-const NOUN_POS = ['noun'];
-const VERB_POS = ['verb'];
-
-function validate() {
-  const levelsDir = resolve(__dirname, '../src/data/levels');
-  const files = readdirSync(levelsDir).filter((f: string) => f.endsWith('.json'));
-
-  let totalErrors = 0;
-  let totalWords = 0;
-  const levelCounts: Record<string, number> = {};
-
+  const levelFiles: LevelFile[] = [];
   for (const file of files) {
-    const level = file.replace('.json', '').toUpperCase();
+    const level = file.replace('.json', '').toUpperCase() as Level;
     const content = readFileSync(resolve(levelsDir, file), 'utf-8');
-    const words: Word[] = JSON.parse(content);
-
-    console.log(`\nValidating ${file} (${words.length} words)...`);
-    levelCounts[level] = words.length;
-    totalWords += words.length;
-
-    const errors = validateWords(words, level);
-    if (errors.length > 0) {
-      console.log(`  ❌ ${errors.length} errors:`);
-      for (const err of errors) {
-        console.log(`    - ${err}`);
-        totalErrors++;
-      }
-    } else {
-      console.log(`  ✅ Valid`);
+    let words: unknown;
+    try {
+      words = JSON.parse(content);
+    } catch (error) {
+      console.error(`❌ ${file}: invalid JSON (${(error as Error).message})`);
+      process.exitCode = 1;
+      continue;
     }
+    console.log(`Validating ${file}...`);
+    levelFiles.push({ level, words });
   }
+
+  const { errors, warnings, counts } = validateLevelFiles(levelFiles);
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
   console.log('\n=== Summary ===');
-  console.log(`Total words: ${totalWords}`);
-  console.log(`Total errors: ${totalErrors}`);
-  console.log('\nLevel counts:');
-  for (const [level, count] of Object.entries(levelCounts)) {
-    console.log(`  ${level}: ${count}`);
+  console.log(`Total words: ${total}`);
+  console.log('Level counts:');
+  for (const level of Object.keys(TARGETS) as Level[]) {
+    const count = counts[level] ?? 0;
+    const target = TARGETS[level];
+    const mark = count >= target ? '✅' : '⚠️';
+    console.log(`  ${level}: ${count} / ${target} ${mark}`);
   }
 
-  if (totalErrors > 0) {
-    process.exit(1);
+  if (warnings.length > 0) {
+    console.log(`\n⚠️  ${warnings.length} warning(s):`);
+    for (const warning of warnings) console.log(`  - ${warning}`);
+  }
+
+  if (errors.length > 0) {
+    console.log(`\n❌ ${errors.length} error(s):`);
+    for (const error of errors) console.log(`  - ${error}`);
+    process.exitCode = 1;
+  } else {
+    console.log('\n✅ Vocabulary is valid.');
   }
 }
 
-function validateWords(words: Word[], level: string): string[] {
-  const errors: string[] = [];
-  const seenIds = new Set<string>();
-
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i];
-    const prefix = `${level}[${i}] (${word.id})`;
-
-    // Required fields
-    for (const field of REQUIRED_FIELDS) {
-      if (!(field in word) || word[field as keyof Word] === undefined) {
-        errors.push(`${prefix}: Missing required field "${field}"`);
-      }
-    }
-
-    // Duplicate IDs
-    if (seenIds.has(word.id)) {
-      errors.push(`${prefix}: Duplicate ID`);
-    }
-    seenIds.add(word.id);
-
-    // Article validation
-    if (!VALID_ARTICLES.includes(word.article)) {
-      errors.push(`${prefix}: Invalid article "${word.article}"`);
-    }
-
-    // Level validation
-    if (!VALID_LEVELS.includes(word.level)) {
-      errors.push(`${prefix}: Invalid level "${word.level}"`);
-    } else if (word.level !== level) {
-      errors.push(`${prefix}: Level mismatch (file: ${level}, word: ${word.level})`);
-    }
-
-    // Nouns must have plural
-    if (NOUN_POS.includes(word.pos) && !word.plural) {
-      errors.push(`${prefix}: Noun missing plural`);
-    }
-
-    // Verbs must have perfekt
-    if (VERB_POS.includes(word.pos) && !word.perfekt) {
-      errors.push(`${prefix}: Verb missing perfekt`);
-    }
-
-    // IPA format (basic check)
-    if (word.ipa && !/^\/.*\/$/.test(word.ipa) && !/^[a-zɐɛɪʏøːˈˌʃçxŋpfʦ]+$/.test(word.ipa.replace(/[\/\s]/g, ''))) {
-      // Just warn, don't error
-    }
-
-    // Meaning fields not empty
-    if (!word.meaning_en?.trim()) errors.push(`${prefix}: Empty meaning_en`);
-    if (!word.meaning_hi?.trim()) errors.push(`${prefix}: Empty meaning_hi`);
-    if (!word.example_de?.trim()) errors.push(`${prefix}: Empty example_de`);
-    if (!word.example_en?.trim()) errors.push(`${prefix}: Empty example_en`);
-    if (!word.example_hi?.trim()) errors.push(`${prefix}: Empty example_hi`);
-
-    // Tags array
-    if (!Array.isArray(word.tags)) {
-      errors.push(`${prefix}: tags must be array`);
-    }
-
-    // needs_review boolean
-    if (typeof word.needs_review !== 'boolean') {
-      errors.push(`${prefix}: needs_review must be boolean`);
-    }
-  }
-
-  return errors;
-}
-
-validate();
+main();

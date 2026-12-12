@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateStreak, rollingAccuracy, dailyGoalProgress, levelProgress, speakingAccuracy, getWeakWords, mostMissedSounds } from '@/lib/stats';
-import type { SrsCard, DailyStat, SpeakAttempt, Word, Level } from '@/types';
+import type { SrsCard, DailyStat, SpeakAttempt, Word } from '@/types';
 
 describe('Statistics', () => {
   const today = new Date().toISOString().split('T')[0];

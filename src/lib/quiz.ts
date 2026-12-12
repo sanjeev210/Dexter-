@@ -1,7 +1,7 @@
 /** Quiz generators for 6 practice modes */
 
 import type { Word, QuizQuestion, QuizMode } from '@/types';
-import { normalizeGerman, getVariants, similarityRatio } from './normalize';
+import { normalizeGerman } from './normalize';
 
 // Deterministic pseudo-random for reproducible distractors
 export class SeededRandom {
@@ -56,7 +56,7 @@ function getDistractorPool(
   );
 
   // For nouns, prefer same gender
-  let scored = candidates.map(w => {
+  const scored = candidates.map(w => {
     let score = 0;
     if (word.pos === 'noun' && w.article === word.article) score += 10;
     if (word.pos === 'verb' && w.perfekt && word.perfekt) {
@@ -91,13 +91,12 @@ export function generateMultipleChoice(
   ];
 
   const shuffled = rng.shuffle(options);
-  const correctIndex = shuffled.indexOf(word.meaning_en);
 
   return {
     id: `q-${word.id}-mc-${sessionId}`,
     mode: 'multipleChoice',
     wordId: word.id,
-    prompt: `${word.article !== 'null' ? word.article + ' ' : ''}${word.lemma} (${word.pos})`,
+    prompt: `${word.article ? word.article + ' ' : ''}${word.lemma} (${word.pos})`,
     correctAnswer: word.meaning_en,
     options: shuffled,
     distractors: distractors.map(w => w.meaning_en),
@@ -132,7 +131,7 @@ export function generateArticle(
   _allWords: Word[],
   sessionId: string
 ): QuizQuestion {
-  if (word.article === 'null') {
+  if (!word.article) {
     // Should not happen for nouns, but fallback
     return generateMultipleChoice(word, _allWords, sessionId);
   }
@@ -233,7 +232,7 @@ export function generateSprechen(
     id: `q-${word.id}-sprechen-${sessionId}`,
     mode: 'sprechen',
     wordId: word.id,
-    prompt: `Say: ${word.article !== 'null' ? word.article + ' ' : ''}${word.lemma}`,
+    prompt: `Say: ${word.article ? word.article + ' ' : ''}${word.lemma}`,
     correctAnswer: word.lemma,
     audioText: word.lemma,
   };

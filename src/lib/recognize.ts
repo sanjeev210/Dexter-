@@ -184,16 +184,31 @@ export function getSpeechSupportInfo(): {
   else if (ua.includes('Edge')) browser = 'Edge';
   else if (ua.includes('SamsungBrowser')) browser = 'Samsung Internet';
 
-  const supported = isSpeechRecognitionSupported();
+  const hasApi = isSpeechRecognitionSupported();
 
-  if (!supported) {
-    let message = 'Speech recognition not available in this browser.';
-    if (browser === 'Safari' || ua.includes('iOS')) {
-      message = 'Speech recognition not supported on iOS Safari. Use Chrome/Edge on Android or desktop.';
-    } else if (browser === 'Firefox') {
-      message = 'Firefox requires enabling "media.webspeech.recognition.enable" in about:config';
-    }
-    return { supported: false, message, browser };
+  // iOS Safari and Firefox either lack a usable implementation or hide it
+  // behind a flag. Report them as unsupported so the mic is hidden gracefully.
+  if (browser === 'Safari' || ua.includes('iOS')) {
+    return {
+      supported: false,
+      message: 'Speech recognition not supported on iOS Safari. Use Chrome/Edge on Android or desktop.',
+      browser,
+    };
+  }
+  if (browser === 'Firefox') {
+    return {
+      supported: false,
+      message: 'Firefox requires enabling "media.webspeech.recognition.enable" in about:config',
+      browser,
+    };
+  }
+
+  if (!hasApi) {
+    return {
+      supported: false,
+      message: 'Speech recognition not available in this browser.',
+      browser,
+    };
   }
 
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') {

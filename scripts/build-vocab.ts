@@ -18,6 +18,8 @@ interface RawWord {
   frequency?: number;
 }
 
+export type { RawWord };
+
 interface Word {
   id: string;
   lemma: string;

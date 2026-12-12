@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import { useLang } from '@/contexts/lang';
 
 const navItems = [
   { path: '/', icon: HomeIcon, labelKey: 'nav.home' },

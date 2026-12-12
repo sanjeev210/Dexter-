@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 import { MINIMAL_PAIRS, PRONUNCIATION_CLUSTERS } from '@/data/pronunciation';
 import { SpeakButton } from '@/components/SpeakButton';
 import { LangToggle } from '@/components/LangToggle';
@@ -24,7 +24,7 @@ export function PronunciationDrills() {
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as 'minimal' | 'clusters' | 'spelling')}
             className={`flex-1 py-2 px-3 rounded-md text-sm font-medium transition-colors ${
               activeTab === tab.id
                 ? 'bg-white dark:bg-gray-900 shadow text-primary-600 dark:text-primary-400'

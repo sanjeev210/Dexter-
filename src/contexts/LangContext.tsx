@@ -1,15 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-
-type Language = 'en' | 'hi';
-
-interface LangContextType {
-  language: Language;
-  setLanguage: (lang: Language) => void;
-  toggleLanguage: () => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
-}
-
-const LangContext = createContext<LangContextType | undefined>(undefined);
+import React, { useState, useEffect } from 'react';
+import { LangContext, type Language } from './lang';
 
 // Translation dictionary
 const translations: Record<Language, Record<string, string>> = {
@@ -322,10 +312,4 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
       {children}
     </LangContext.Provider>
   );
-}
-
-export function useLang() {
-  const context = useContext(LangContext);
-  if (!context) throw new Error('useLang must be used within LangProvider');
-  return context;
 }

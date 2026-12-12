@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 
 interface ArticleButtonsProps {
   onSelect: (article: 'der' | 'die' | 'das') => void;
@@ -49,7 +49,7 @@ export function ArticleButtons({
           const isIncorrect = showResult && userAnswer === value && value !== correctArticle;
           const isSelected = userAnswer === value && !isCorrect && !isIncorrect;
 
-          let btnClass = `btn flex-1 min-w-[80px] min-h-[60px] text-xl font-bold transition-all border-2 ${
+          const btnClass = `btn flex-1 min-w-[80px] min-h-[60px] text-xl font-bold transition-all border-2 ${
             isCorrect ? correctColorClasses[color]
             : isIncorrect ? incorrectColorClasses[color]
             : isSelected ? 'ring-2 ring-primary-500 border-primary-500'

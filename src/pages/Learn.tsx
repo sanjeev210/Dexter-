@@ -1,21 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { useLang } from '@/contexts/lang';
+import { Link } from 'react-router-dom';
 import { loadAllLevels, loadLevel } from '@/data/loader';
-import { getDueCards, getAllCards } from '@/db/db';
+import { getAllCards } from '@/db/db';
 import { LevelPicker } from '@/components/LevelPicker';
 import { TopicPicker } from '@/components/TopicPicker';
 import { WordCard } from '@/components/WordCard';
 import { Flashcard } from '@/components/Flashcard';
-import { GradeButtons } from '@/components/GradeButtons';
 import { LangToggle } from '@/components/LangToggle';
-import type { Word } from '@/types';
+import type { Word, Level } from '@/types';
 
 type LearnStep = 'level' | 'topic' | 'list' | 'flashcard';
 
 export function Learn() {
-  const { t, language } = useLang();
-  const navigate = useNavigate();
+  const { t } = useLang();
   const [step, setStep] = useState<LearnStep>('level');
   const [selectedLevel, setSelectedLevel] = useState<string>('');
   const [selectedTopic, setSelectedTopic] = useState<string>('');
@@ -49,7 +47,7 @@ export function Learn() {
 
   const handleLevelSelect = async (level: string) => {
     setSelectedLevel(level);
-    const levelWords = await loadLevel(level as any);
+    const levelWords = await loadLevel(level as Level);
     const topics = [...new Set(levelWords.map(w => w.topic))].sort();
     const cards = await getAllCards();
     setTopicProgress(
@@ -66,7 +64,7 @@ export function Learn() {
 
   const handleTopicSelect = async (topic: string) => {
     setSelectedTopic(topic);
-    const levelWords = await loadLevel(selectedLevel as any);
+    const levelWords = await loadLevel(selectedLevel as Level);
     const topicWords = levelWords.filter(w => w.topic === topic);
     // Sort: due cards first, then by SRS ease factor
     const cards = await getAllCards();
@@ -84,7 +82,7 @@ export function Learn() {
     setStep('list');
   };
 
-  const handleGrade = (grade: 0 | 1 | 3 | 5) => {
+  const handleGrade = (_grade: 0 | 1 | 3 | 5) => {
     // Grade handled by Flashcard component via SRS
     nextCard();
   };

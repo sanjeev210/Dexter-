@@ -1,8 +1,33 @@
 import { vi } from 'vitest';
 
-// Mock SpeechSynthesis
+// happy-dom does not implement SpeechSynthesisUtterance. Provide a minimal
+// class so the Web Speech provider can be exercised in unit tests.
+class MockSpeechSynthesisUtterance {
+  text: string;
+  lang = '';
+  rate = 1;
+  pitch = 1;
+  volume = 1;
+  voice: SpeechSynthesisVoice | null = null;
+  onend: (() => void) | null = null;
+  onerror: ((event: { error: string }) => void) | null = null;
+
+  constructor(text: string) {
+    this.text = text;
+  }
+}
+
+Object.defineProperty(globalThis, 'SpeechSynthesisUtterance', {
+  value: MockSpeechSynthesisUtterance,
+  writable: true,
+});
+
+// Mock SpeechSynthesis. speak() resolves the utterance asynchronously, like a
+// real engine does, so awaited speak() calls complete in tests.
 const mockSpeechSynthesis = {
-  speak: vi.fn(),
+  speak: vi.fn((utterance: MockSpeechSynthesisUtterance) => {
+    queueMicrotask(() => utterance.onend?.());
+  }),
   cancel: vi.fn(),
   getVoices: vi.fn(() => [
     { name: 'Google Deutsch', lang: 'de-DE', voiceURI: 'Google Deutsch' },

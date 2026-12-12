@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 
 interface GradeButtonsProps {
   onGrade: (grade: 0 | 1 | 3 | 5) => void;

@@ -1,7 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { BottomNav } from '@/components/BottomNav';
-import { useSettings } from '@/contexts/SettingsContext';
 
 // Lazy load pages for code splitting
 const Home = lazy(() => import('@/pages/Home').then(m => ({ default: m.Home })));
@@ -25,7 +24,6 @@ function LoadingFallback() {
 }
 
 export function App() {
-  const { settings } = useSettings();
   const location = useLocation();
 
   // Show bottom nav on main pages only

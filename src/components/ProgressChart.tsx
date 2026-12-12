@@ -34,7 +34,7 @@ export function ProgressChart({
 
   if (type === 'bar') {
     return (
-      <div className="h-full flex items-end justify-around gap-1 px-2" role="img" aria-label="Progress chart">
+      <div className="h-full flex items-end justify-around gap-1 px-2" style={{ height }} role="img" aria-label="Progress chart">
         {data.map((item, index) => (
           <div key={index} className="flex flex-col items-center gap-1 flex-1" style={{ minWidth: '24px' }}>
             <div

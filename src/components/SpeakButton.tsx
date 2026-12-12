@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import { useLang } from '@/contexts/lang';
+import { useSettings } from '@/contexts/settings';
 
 interface SpeakButtonProps {
   text: string;
@@ -32,7 +32,7 @@ export function SpeakButton({
   const { t } = useLang();
   const { settings } = useSettings();
   const [speaking, setSpeaking] = useState(false);
-  const [slowMode, setSlowMode] = useState(settings.ttsSpeed === 'slow');
+  const [slowMode, setSlowMode] = useState(slow || settings.ttsSpeed === 'slow');
 
   const handleClick = async () => {
     if (speaking) return;

@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import { useLang } from '@/contexts/lang';
+import { useSettings } from '@/contexts/settings';
 import { getDueCards, getTodayStat, getStatsRange } from '@/db/db';
-import { loadAllLevels } from '@/data/loader';
 import { StreakBadge } from '@/components/StreakBadge';
 import { ProgressChart } from '@/components/ProgressChart';
 import { SpeakButton } from '@/components/SpeakButton';
@@ -11,25 +10,22 @@ import { LangToggle } from '@/components/LangToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Home() {
-  const { t, language } = useLang();
+  const { t } = useLang();
   const { settings } = useSettings();
   const [dueCount, setDueCount] = useState(0);
   const [todayStat, setTodayStat] = useState<{ cardsReviewed: number; correct: number } | null>(null);
   const [weeklyStats, setWeeklyStats] = useState<{ label: string; value: number }[]>([]);
-  const [levelProgress, setLevelProgress] = useState<Record<string, { learned: number; total: number; percent: number }>>({});
   const [streak, setStreak] = useState({ current: 0, longest: 0 });
-  const [weakWordsCount, setWeakWordsCount] = useState(0);
 
   useEffect(() => {
     loadData();
   }, []);
 
   const loadData = async () => {
-    const [due, stat, week, levels] = await Promise.all([
+    const [due, stat, week] = await Promise.all([
       getDueCards(100),
       getTodayStat(),
       getStatsRange(7),
-      loadAllLevels(),
     ]);
     setDueCount(due.length);
     setTodayStat(stat ? { cardsReviewed: stat.cardsReviewed, correct: stat.correct } : null);
@@ -57,9 +53,6 @@ export function Home() {
       else run = 0;
     }
     setStreak({ current, longest });
-
-    // Weak words count (simplified)
-    setWeakWordsCount(Math.min(due.length, 10));
   };
 
   const progressPercent = settings.dailyGoal > 0

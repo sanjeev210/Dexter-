@@ -1,6 +1,6 @@
 /** Backup/Restore for Dexter database */
 
-import type { SrsCard, Settings, SpeakAttempt, DailyStat, Word } from '@/types';
+import type { SrsCard, Settings, SpeakAttempt, DailyStat } from '@/types';
 import { db } from './db';
 
 export interface BackupData {

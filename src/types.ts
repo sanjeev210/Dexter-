@@ -2,12 +2,13 @@
 
 export type Level = 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 export type POS = 'noun' | 'verb' | 'adjective' | 'adverb' | 'preposition' | 'pronoun' | 'conjunction' | 'interjection' | 'article' | 'numeral';
-export type Article = 'der' | 'die' | 'das' | 'null';
+export type Article = 'der' | 'die' | 'das';
 
 export interface Word {
   id: string;
   lemma: string;
-  article: Article;
+  /** Required for nouns, omitted for every other part of speech. */
+  article?: Article;
   pos: POS;
   plural?: string;
   perfekt?: string;

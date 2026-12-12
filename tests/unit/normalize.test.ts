@@ -69,7 +69,7 @@ describe('Normalize', () => {
     });
 
     it('returns null for no article', () => {
-      expect(normalizeArticle('Haus')).toBe('null');
+      expect(normalizeArticle('Haus')).toBeNull();
     });
   });
 
@@ -103,7 +103,7 @@ describe('Normalize', () => {
     });
 
     it('returns false for large distance', () => {
-      expect(isCloseMatch('haus', 'maus', 1)).toBe(false);
+      expect(isCloseMatch('haus', 'vogel', 1)).toBe(false);
     });
   });
 });

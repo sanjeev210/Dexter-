@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import { useLang } from '@/contexts/lang';
+import { useSettings } from '@/contexts/settings';
 import type { Word } from '@/types';
 import { SpeakButton } from './SpeakButton';
 
@@ -15,7 +15,6 @@ export function Flashcard({ word, onGrade, isLast, autoPlayAudio = false }: Flas
   const { t, language } = useLang();
   const { settings } = useSettings();
   const [flipped, setFlipped] = useState(false);
-  const [frontVisible, setFrontVisible] = useState(true);
 
   // Auto-play audio when card appears
   useEffect(() => {
@@ -34,10 +33,8 @@ export function Flashcard({ word, onGrade, isLast, autoPlayAudio = false }: Flas
   }, [word, autoPlayAudio, flipped, settings.ttsSpeed]);
 
   const handleFlip = () => {
-    setFrontVisible(false);
     setTimeout(() => {
       setFlipped(true);
-      setFrontVisible(true);
     }, 200);
   };
 
@@ -75,7 +72,7 @@ export function Flashcard({ word, onGrade, isLast, autoPlayAudio = false }: Flas
         {/* Front */}
         <div className="absolute w-full h-full backface-hidden card flex flex-col items-center justify-center p-6">
           <div className="text-center">
-            {word.article !== 'null' && (
+            {word.article && (
               <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold mb-4 ${{
                 der: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
                 die: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',

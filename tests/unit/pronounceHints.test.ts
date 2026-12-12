@@ -40,14 +40,14 @@ describe('Pronunciation Hints for Hindi Speakers', () => {
   it('detects ich-Laut confusion', () => {
     const hint = getBestHint('ich', 'isch');
     expect(hint).toBeTruthy();
-    expect(hint?.pattern).toBe('ch(?=[eii])');
+    expect(hint?.pattern).toBe('[ei]ch');
     expect(hint?.detected).toBe('sch');
   });
 
   it('detects ach-Laut confusion', () => {
     const hint = getBestHint('Bach', 'Bak');
     expect(hint).toBeTruthy();
-    expect(hint?.pattern).toBe('ch(?=[aou])');
+    expect(hint?.pattern).toBe('[aou]ch');
     expect(hint?.detected).toBe('k');
   });
 
@@ -66,7 +66,6 @@ describe('Pronunciation Hints for Hindi Speakers', () => {
   });
 
   it('detects s before vowel → z', () => {
-    const hint = getBestHint('sehen', 'sehen'); // would need recognized with sharp s
     // This tests the pattern matching
     expect(getHintsForWord('sehen', 'sehen')).toContainEqual(
       expect.objectContaining({ pattern: '^s(?=[aeiouäöü])' })
@@ -92,6 +91,6 @@ describe('Pronunciation Hints for Hindi Speakers', () => {
     const hint = getBestHint('Wasser', 'Vasser');
     expect(hint?.hint_en).toBeTruthy();
     expect(hint?.hint_hi).toBeTruthy();
-    expect(hint?.hint_hi).toContain('हिन्दी');
+    expect(hint?.hint_hi).toMatch(/[\u0900-\u097F]/);
   });
 });

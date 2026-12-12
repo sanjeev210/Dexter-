@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import React, { useState } from 'react';
+import { useLang } from '@/contexts/lang';
 import { ALPHABET, ALPHABET_WITH_HINTS } from '@/data/alphabet';
 import { SpeakButton } from '@/components/SpeakButton';
 import { LangToggle } from '@/components/LangToggle';
 
 export function Alphabet() {
-  const { t, language } = useLang();
+  const { t } = useLang();
   const [showDetails, setShowDetails] = useState<string | null>(null);
 
   return (

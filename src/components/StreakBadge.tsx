@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 
 interface StreakBadgeProps {
   count: number;
@@ -15,7 +15,7 @@ const sizeClasses = {
 };
 
 export function StreakBadge({ count, size = 'md', showLabel = true, frozen = false }: StreakBadgeProps) {
-  const { t, language } = useLang();
+  const { t } = useLang();
 
   if (count === 0) {
     return (

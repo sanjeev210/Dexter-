@@ -89,14 +89,13 @@ export async function incrementStat(updates: Partial<DailyStat>): Promise<void> 
     speakingSessions: 0,
     speakingScore: 0,
   };
-  Object.assign(stat, updates);
   if (updates.cardsReviewed !== undefined) stat.cardsReviewed += updates.cardsReviewed;
   if (updates.correct !== undefined) stat.correct += updates.correct;
   if (updates.timeSpent !== undefined) stat.timeSpent += updates.timeSpent;
   if (updates.speakingSessions !== undefined) stat.speakingSessions += updates.speakingSessions;
   if (updates.speakingScore !== undefined) {
-    // Running average
-    const total = stat.speakingSessions;
+    // Running average over all speaking sessions recorded today.
+    const total = Math.max(stat.speakingSessions, 1);
     stat.speakingScore = (stat.speakingScore * (total - 1) + updates.speakingScore) / total;
   }
   await db.stats.put(stat);

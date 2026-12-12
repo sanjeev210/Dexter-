@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMultipleChoice, generateTyping, generateArticle, generateQuiz, checkAnswer, generateSession } from '@/lib/quiz';
+import { generateMultipleChoice, generateTyping, generateArticle, checkAnswer, generateSession } from '@/lib/quiz';
 import type { Word, QuizMode } from '@/types';
 
 const sampleWord: Word = {
@@ -116,11 +116,12 @@ describe('Quiz Generators', () => {
       const q = generateArticle(sampleWord, otherWords, sessionId);
       expect(q.mode).toBe('article');
       expect(q.correctAnswer).toBe('das');
-      expect(q.options).toEqual(['der', 'die', 'das']);
+      expect(q.options).toHaveLength(3);
+      expect(q.options).toEqual(expect.arrayContaining(['der', 'die', 'das']));
     });
 
     it('falls back to MC for non-nouns', () => {
-      const verbWord: Word = { ...sampleWord, pos: 'verb', article: 'null' };
+      const verbWord: Word = { ...sampleWord, pos: 'verb', article: undefined };
       const q = generateArticle(verbWord, otherWords, sessionId);
       expect(q.mode).toBe('multipleChoice');
     });

@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
-import { useTheme } from '@/contexts/ThemeContext';
-import { exportBackup, downloadBackup, importBackup, loadBackupFromFile, getLastBackupTime } from '@/db/backup';
-import { getAllCards, getStatsRange, getRecentSpeakAttempts } from '@/db/db';
+import { useLang } from '@/contexts/lang';
+import { useSettings } from '@/contexts/settings';
+import { useTheme } from '@/contexts/theme';
+import { downloadBackup, importBackup, loadBackupFromFile, getLastBackupTime } from '@/db/backup';
 import { LangToggle } from '@/components/LangToggle';
-import type { Settings } from '@/types';
 
 export function Settings() {
-  const { t, language } = useLang();
+  const { t } = useLang();
   const { settings, updateSettings } = useSettings();
   const { theme, setTheme } = useTheme();
   const [exporting, setExporting] = useState(false);
@@ -90,7 +88,7 @@ export function Settings() {
           {['normal', 'slow'].map(speed => (
             <button
               key={speed}
-              onClick={() => updateSettings({ ttsSpeed: speed as any })}
+              onClick={() => updateSettings({ ttsSpeed: speed as 'normal' | 'slow' })}
               className={`btn flex-1 ${settings.ttsSpeed === speed ? 'btn-primary' : 'btn-secondary'}`}
             >
               {speed === 'normal' ? '1×' : '½×'}
@@ -103,13 +101,13 @@ export function Settings() {
       <section className="card p-4 space-y-3">
         <h2 className="font-semibold">{t('settings.theme')}</h2>
         <div className="grid grid-cols-3 gap-2">
-          {(['light', 'dark', 'system'] as const).map(t => (
+          {(['light', 'dark', 'system'] as const).map(themeOption => (
             <button
-              key={t}
-              onClick={() => setTheme(t)}
-              className={`btn ${theme === t ? 'btn-primary' : 'btn-secondary'}`}
+              key={themeOption}
+              onClick={() => setTheme(themeOption)}
+              className={`btn ${theme === themeOption ? 'btn-primary' : 'btn-secondary'}`}
             >
-              {t.charAt(0).toUpperCase() + t.slice(1)}
+              {themeOption.charAt(0).toUpperCase() + themeOption.slice(1)}
             </button>
           ))}
         </div>

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import React, { useState } from 'react';
+import { useLang } from '@/contexts/lang';
 import type { WordResult, PronunciationHint } from '@/types';
 import { SpeakButton } from './SpeakButton';
 
@@ -48,7 +47,7 @@ const verdictTexts = {
 
 export function SpeakFeedback({
   expected,
-  recognized,
+  recognized: _recognized,
   score,
   wordResults,
   verdict,
@@ -58,7 +57,6 @@ export function SpeakFeedback({
   mode = 'word',
 }: SpeakFeedbackProps) {
   const { t, language } = useLang();
-  const { settings } = useSettings();
   const [showDetails, setShowDetails] = useState(false);
 
   const feedbackText = verdictTexts[verdict][language === 'hi' ? 'hi' : 'en'];

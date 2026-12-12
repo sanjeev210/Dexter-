@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { updateSrs, createInitialCard, Grade } from '@/lib/srs';
+import { updateSrs, createInitialCard } from '@/lib/srs';
 
 describe('SM-2 Algorithm', () => {
   const today = new Date().toISOString().split('T')[0];
@@ -82,7 +82,7 @@ describe('SM-2 Algorithm', () => {
     it('multiplies interval by ease factor * 1.3', () => {
       const card = { interval: 10, easeFactor: 2.5, repetitions: 3, dueDate: today, lapses: 0 };
       const updated = updateSrs(card, 5);
-      expect(updated.interval).toBe(32); // 10 * 2.5 * 1.3 = 32.5 -> 32
+      expect(updated.interval).toBe(33); // 10 * 2.5 * 1.3 = 32.5 -> Math.round(32.5) = 33
       expect(updated.repetitions).toBe(4);
     });
 

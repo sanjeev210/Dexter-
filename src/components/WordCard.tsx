@@ -1,6 +1,6 @@
 import React from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
+import { useLang } from '@/contexts/lang';
+import { useSettings } from '@/contexts/settings';
 import type { Word } from '@/types';
 import { SpeakButton } from './SpeakButton';
 
@@ -18,7 +18,6 @@ const articleColors = {
   der: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
   die: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
   das: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  null: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200',
 };
 
 const sizeClasses = {
@@ -36,7 +35,7 @@ export function WordCard({
   size = 'md',
   onClick,
 }: WordCardProps) {
-  const { t, language } = useLang();
+  const { language } = useLang();
   const { settings } = useSettings();
 
   return (
@@ -46,7 +45,7 @@ export function WordCard({
       disabled={!onClick}
     >
       <div className="flex items-start gap-2">
-        {showArticle && word.article !== 'null' && (
+        {showArticle && word.article && (
           <span className={`px-2 py-0.5 rounded text-xs font-semibold shrink-0 ${articleColors[word.article]}`}>
             {word.article}
           </span>

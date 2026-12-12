@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { PHRASES, getPhrasesByLevel } from '@/data/phrases';
+import { useLang } from '@/contexts/lang';
+import { getPhrasesByLevel } from '@/data/phrases';
 import { loadAllLevels } from '@/data/loader';
 import { MicButton } from '@/components/MicButton';
 import { SpeakFeedback } from '@/components/SpeakFeedback';
@@ -9,7 +9,7 @@ import { LangToggle } from '@/components/LangToggle';
 import { scorePronunciation } from '@/lib/pronounceScore';
 import { getBestHint } from '@/lib/pronounceHints';
 import { addSpeakAttempt, incrementStat } from '@/db/db';
-import type { Word } from '@/types';
+import type { Word, PronunciationResult, PronunciationHint } from '@/types';
 
 type SpeakMode = 'word' | 'phrase' | 'sentence' | 'free';
 
@@ -19,14 +19,13 @@ export function Speaking() {
   const [currentItem, setCurrentItem] = useState<Word | null>(null);
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [showResult, setShowResult] = useState(false);
-  const [speakResult, setSpeakResult] = useState<{
-    expected: string;
-    recognized: string;
-    score: number;
-    wordResults: any[];
-    verdict: any;
-    hint?: any;
-  } | null>(null);
+  const [speakResult, setSpeakResult] = useState<
+    (PronunciationResult & {
+      expected: string;
+      recognized: string;
+      hint?: PronunciationHint;
+    }) | null
+  >(null);
   const [words, setWords] = useState<Word[]>([]);
   const [freeText, setFreeText] = useState('');
 
@@ -36,7 +35,7 @@ export function Speaking() {
 
   const loadWords = async () => {
     const levels = await loadAllLevels();
-    let allWords: Word[] = [];
+    const allWords: Word[] = [];
     for (const levelWords of Object.values(levels)) {
       allWords.push(...levelWords);
     }

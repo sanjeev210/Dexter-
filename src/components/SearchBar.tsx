@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 import { search, isSearchReady } from '@/lib/search';
-import type { Word } from '@/types';
+import type { Word, Level, POS } from '@/types';
 
 interface SearchBarProps {
   onSelect: (word: Word) => void;
@@ -31,8 +31,8 @@ export function SearchBar({
     debounceRef.current = setTimeout(() => {
       if (query.trim() && isSearchReady()) {
         const searchResults = search(query, {
-          level: levelFilter as any,
-          pos: posFilter as any,
+          level: levelFilter as Level | undefined,
+          pos: posFilter as POS | undefined,
           limit: 10,
         });
         setResults(searchResults.map(r => r.word));
@@ -140,7 +140,7 @@ export function SearchBar({
               role="option"
               aria-selected={index === selectedIndex}
             >
-              {word.article !== 'null' && (
+              {word.article && (
                 <span className={`px-2 py-0.5 rounded text-xs font-semibold ${{
                   der: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
                   die: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',

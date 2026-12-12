@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
+import { useLang } from '@/contexts/lang';
 import { getAllCards, getStatsRange, getRecentSpeakAttempts } from '@/db/db';
 import { loadAllLevels } from '@/data/loader';
-import { calculateStreak, rollingAccuracy, getWeakWords, levelProgress, speakingAccuracy, mostMissedSounds, levelProgress as statsLevelProgress } from '@/lib/stats';
+import { calculateStreak, rollingAccuracy, getWeakWords, speakingAccuracy, mostMissedSounds, levelProgress as statsLevelProgress } from '@/lib/stats';
 import { ProgressChart } from '@/components/ProgressChart';
 import { StreakBadge } from '@/components/StreakBadge';
 import { WordCard } from '@/components/WordCard';
@@ -10,7 +10,7 @@ import { LangToggle } from '@/components/LangToggle';
 import type { Word } from '@/types';
 
 export function Stats() {
-  const { t, language } = useLang();
+  const { t } = useLang();
   const [streak, setStreak] = useState({ current: 0, longest: 0, totalActiveDays: 0 });
   const [accuracy, setAccuracy] = useState(0);
   const [weakWords, setWeakWords] = useState<Word[]>([]);

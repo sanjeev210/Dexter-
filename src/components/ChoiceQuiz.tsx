@@ -1,6 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useLang } from '@/contexts/LangContext';
-import { useSettings } from '@/contexts/SettingsContext';
 
 interface ChoiceQuizProps {
   question: string;
@@ -21,7 +19,6 @@ export function ChoiceQuiz({
   showResult = false,
   userAnswer,
 }: ChoiceQuizProps) {
-  const { t, language } = useLang();
   const [selected, setSelected] = useState<string | null>(userAnswer ?? null);
   const [keyboardIndex, setKeyboardIndex] = useState(0);
   const buttonsRef = useRef<HTMLButtonElement[]>([]);
@@ -58,12 +55,13 @@ export function ChoiceQuiz({
       case '1':
       case '2':
       case '3':
-      case '4':
+      case '4': {
         const idx = parseInt(e.key, 10) - 1;
         if (idx < options.length && selected === null) {
           onAnswer(options[idx]);
         }
         break;
+      }
     }
   };
 

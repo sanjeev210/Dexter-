@@ -43,16 +43,16 @@ export const PRONUNCIATION_HINTS: PronunciationHint[] = [
     sound: 'vowel',
   },
 
-  // CH sounds
+  // CH sounds. The front vowel comes *before* CH in words like ich / echt.
   {
-    pattern: 'ch(?=[eii])',
+    pattern: '[ei]ch',
     detected: 'sch',
     hint_en: 'Ich-Laut (ç): Soft CH. Hiss like a cat, tongue forward near palate.',
     hint_hi: 'नरम CH (ç): बिल्ली जैसी हिस्स करें, जीभ तालु के पास आगे।',
     sound: 'consonant',
   },
   {
-    pattern: 'ch(?=[aou])',
+    pattern: '[aou]ch',
     detected: 'k',
     hint_en: 'Ach-Laut (x): Hard CH. Scratch the back of throat (like Scottish "loch").',
     hint_hi: 'कड़ा CH (x): गले के पीछे खराश करें (जैसे स्कॉटिश "लॉख")।',
@@ -77,16 +77,8 @@ export const PRONUNCIATION_HINTS: PronunciationHint[] = [
     sound: 'cluster',
   },
 
-  // S before vowel = Z
-  {
-    pattern: '^s(?=[aeiouäöü])',
-    detected: 's',
-    hint_en: 'S before vowel = voiced Z (like "zebra").',
-    hint_hi: 'स्वर से पहले S = ज़ (जैसे "ज़ेबरा")।',
-    sound: 'consonant',
-  },
-
-  // IE vs EI
+  // IE vs EI (checked before the generic initial-S rule, because sie/sei
+  // would otherwise match the S-before-vowel hint first).
   {
     pattern: 'ie',
     detected: 'ei',
@@ -100,6 +92,15 @@ export const PRONUNCIATION_HINTS: PronunciationHint[] = [
     hint_en: 'EI = EYE (my). IE = long EE (see). Don\'t confuse them.',
     hint_hi: 'EI = आई (माई)। IE = लंबी ई (सी)। इन्हें न मिलाएँ।',
     sound: 'vowel',
+  },
+
+  // S before vowel = Z
+  {
+    pattern: '^s(?=[aeiouäöü])',
+    detected: 's',
+    hint_en: 'S before vowel = voiced Z (like "zebra").',
+    hint_hi: 'स्वर से पहले S = ज़ (जैसे "ज़ेबरा")।',
+    sound: 'consonant',
   },
 
   // R - uvular

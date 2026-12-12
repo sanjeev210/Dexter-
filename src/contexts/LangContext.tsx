@@ -20,6 +20,9 @@ const translations: Record<Language, Record<string, string>> = {
     'home.startSpeaking': 'Start Speaking',
     'home.weakWords': 'Weak Words',
     'home.reviewNow': 'Review Now',
+    'home.reviewTodayGoal': 'Review today’s goal',
+    'home.cards': 'cards',
+    'home.correct': 'Correct!',
 
     // Alphabet
     'alphabet.title': 'German Alphabet',
@@ -56,6 +59,10 @@ const translations: Record<Language, Record<string, string>> = {
     'speaking.phraseRepeat': 'Phrase Repeat',
     'speaking.sentenceRepeat': 'Sentence Repeat',
     'speaking.freeTest': 'Free Test',
+    'speaking.modes.word': 'Word Repeat',
+    'speaking.modes.phrase': 'Phrase Repeat',
+    'speaking.modes.sentence': 'Sentence Repeat',
+    'speaking.modes.free': 'Free Test',
     'speaking.tapToRecord': 'Tap microphone to record',
     'speaking.listening': 'Listening...',
     'speaking.processing': 'Processing...',
@@ -87,6 +94,11 @@ const translations: Record<Language, Record<string, string>> = {
     'stats.weakWords': 'Weak Words',
     'stats.missedSounds': 'Most Missed Sounds',
     'stats.levelProgress': 'Level Progress',
+    'stats.noActivity': 'No activity yet. Start practising to build your stats!',
+    'stats.noProgress': 'No progress yet. Start practising to begin!',
+    'stats.noWeakWords': 'No weak words yet. Great job!',
+    'stats.noMissedSounds': 'No missed sounds yet.',
+    'stats.startPractising': 'Start Practising',
 
     // Settings
     'settings.title': 'Settings',
@@ -174,6 +186,9 @@ const translations: Record<Language, Record<string, string>> = {
     'home.startSpeaking': 'बोलना शुरू करें',
     'home.weakWords': 'कमजोर शब्द',
     'home.reviewNow': 'अभी दोहराएँ',
+    'home.reviewTodayGoal': 'आज के लक्ष्य की समीक्षा',
+    'home.cards': 'कार्ड',
+    'home.correct': 'सही!',
 
     // Alphabet
     'alphabet.title': 'जर्मन वर्णमाला',
@@ -210,6 +225,10 @@ const translations: Record<Language, Record<string, string>> = {
     'speaking.phraseRepeat': 'वाक्यांश दोहराएँ',
     'speaking.sentenceRepeat': 'वाक्य दोहराएँ',
     'speaking.freeTest': 'मुक्त परीक्षण',
+    'speaking.modes.word': 'शब्द दोहराएँ',
+    'speaking.modes.phrase': 'वाक्यांश दोहराएँ',
+    'speaking.modes.sentence': 'वाक्य दोहराएँ',
+    'speaking.modes.free': 'मुक्त परीक्षण',
     'speaking.tapToRecord': 'रिकॉर्ड करने के लिए माइक्रोफोन टैप करें',
     'speaking.listening': 'सुन रहा है...',
     'speaking.processing': 'प्रसंस्करण...',
@@ -241,6 +260,11 @@ const translations: Record<Language, Record<string, string>> = {
     'stats.weakWords': 'कमजोर शब्द',
     'stats.missedSounds': 'सबसे ज्यादा छूटी ध्वनियाँ',
     'stats.levelProgress': 'स्तर प्रगति',
+    'stats.noActivity': 'अभी कोई गतिविधि नहीं। अपने आँकड़े बनाने के लिए अभ्यास शुरू करें!',
+    'stats.noProgress': 'अभी कोई प्रगति नहीं। शुरू करने के लिए अभ्यास करें!',
+    'stats.noWeakWords': 'अभी कोई कमजोर शब्द नहीं। बहुत बढ़िया!',
+    'stats.noMissedSounds': 'अभी कोई छूटी हुई ध्वनि नहीं।',
+    'stats.startPractising': 'अभ्यास शुरू करें',
 
     // Settings
     'settings.title': 'सेटिंग्स',

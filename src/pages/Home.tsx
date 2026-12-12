@@ -60,7 +60,7 @@ export function Home() {
     : 0;
 
   return (
-    <div className="min-h-screen pb-24 safe-top pt-4 px-4 space-y-6">
+    <div className="min-h-screen pb-24 safe-top pt-4 space-y-6">
       {/* Header */}
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('nav.home')}</h1>
@@ -70,62 +70,92 @@ export function Home() {
         </div>
       </header>
 
-      {/* Daily Goal */}
-      <section className="card p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t('home.dailyGoal')}</h2>
-          <span className="text-sm font-mono text-gray-500 dark:text-gray-400">
-            {todayStat?.cardsReviewed ?? 0} / {settings.dailyGoal}
-          </span>
+      {/* Gradient Hero Card with Progress Ring */}
+      <section className="card-hero p-6 md:p-8 text-center mb-6 animate-tap bg-gradient-to-br from-navy-600 to-navy-900 text-navy-50">
+        <h2 className="text-2xl font-semibold mb-2">{t('home.dailyGoal')}</h2>
+        <p className="text-navy-200 mb-4 text-lg">
+          {t('home.reviewTodayGoal')} <span className="font-bold text-amber-200">{settings.dailyGoal}</span> {t('home.cards')}
+        </p>
+        
+        <div className="flex items-center justify-center gap-2 mb-6">
+          {/* Progress Ring */}
+          <div className="relative w-32 h-32 mx-auto">
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+              <circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="none"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="6"
+                className="opacity-20"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="45"
+                fill="none"
+                stroke="amber-400"
+                strokeWidth="6"
+                strokeDasharray={`${progressPercent * 283 / 100} 283`}
+                strokeLinecap="round"
+                className="transition-all duration-500"
+                style={{ strokeDashoffset: `${283 - (progressPercent * 283 / 100)}` }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <p className="text-3xl font-bold text-amber-100">
+                {progressPercent}%
+              </p>
+            </div>
+          </div>
+          
+          <div className="text-center">
+            <p className="text-sm text-navy-200">{progressPercent}% complete</p>
+          </div>
         </div>
-        <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary-500 transition-all"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
-          <span>{progressPercent}% complete</span>
-          {todayStat && todayStat.cardsReviewed >= settings.dailyGoal && (
-            <span className="text-success-500">{t('practice.correct')}</span>
-          )}
-        </div>
+
+        {todayStat && todayStat.cardsReviewed >= settings.dailyGoal && (
+          <p className="mt-3 text-success-400 font-medium">
+            {t('practice.correct')}!
+          </p>
+        )}
       </section>
 
       {/* Streak & Quick Stats */}
       <section className="grid grid-cols-3 gap-3">
         <div className="card p-4 text-center">
           <StreakBadge count={streak.current} size="lg" showLabel={false} />
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('home.streak')}</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400 mt-1">{t('home.streak')}</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-3xl font-bold">{dueCount}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t('home.weakWords')}</p>
+          <p className="text-3xl font-bold text-navy-900 dark:text-navy-100">{dueCount}</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400 mt-1">{t('home.weakWords')}</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-3xl font-bold">{streak.longest}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.longestStreak')}</p>
+          <p className="text-3xl font-bold text-navy-900 dark:text-navy-100">{streak.longest}</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400">{t('stats.longestStreak')}</p>
         </div>
       </section>
 
       {/* Weekly Activity */}
       <section className="card p-4 space-y-3">
-        <h2 className="text-lg font-semibold">{t('stats.accuracy')}</h2>
+        <h2 className="text-lg font-semibold text-navy-900 dark:text-navy-50">{t('stats.accuracy')}</h2>
         <ProgressChart data={weeklyStats} type="bar" height={100} color="primary" />
       </section>
 
       {/* Continue Learning */}
       {dueCount > 0 && (
-        <section className="card p-4 space-y-3 border-l-4 border-primary-500">
+        <section className="card p-4 space-y-3 border-l-4 border-amber-500">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-primary-100 dark:bg-primary-900/30 rounded-xl">
-              <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-3 bg-amber-100 dark:bg-amber-900/30 rounded-xl">
+              <svg className="w-6 h-6 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               </svg>
             </div>
             <div>
               <h3 className="font-semibold">{t('home.continueLearning')}</h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
+              <p className="text-sm text-navy-500 dark:text-navy-400">
                 {dueCount} {t('learn.dueCards', { count: dueCount })}
               </p>
             </div>
@@ -137,14 +167,14 @@ export function Home() {
       )}
 
       {/* Speaking Shortcut */}
-      <section className="card p-4 space-y-3 border-l-4 border-hindi-500">
+      <section className="card p-4 space-y-3 border-l-4 border-navy-500">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-hindi-100 dark:bg-hindi-900/30 rounded-xl">
-            <SpeakButton text="Sprechen" size="lg" className="text-hindi-600 dark:text-hindi-400" />
+          <div className="p-3 bg-navy-100 dark:bg-navy-900/30 rounded-xl">
+            <SpeakButton text="Sprechen" size="lg" className="text-navy-600 dark:text-navy-400" />
           </div>
           <div>
             <h3 className="font-semibold">{t('nav.speaking')}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-navy-500 dark:text-navy-400">
               {t('home.startSpeaking')}
             </p>
           </div>
@@ -156,15 +186,15 @@ export function Home() {
 
       {/* Quick Links */}
       <nav className="grid grid-cols-2 gap-3" aria-label="Quick navigation">
-        <Link to="/alphabet" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-md transition-shadow">
-          <svg className="w-8 h-8 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <Link to="/alphabet" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-card transition-shadow">
+          <svg className="w-8 h-8 text-navy-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <polyline points="4 7 4 4 20 4 20 7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             <line x1="9" y1="20" x2="15" y2="20" strokeWidth="2" strokeLinecap="round" />
             <line x1="12" y1="4" x2="12" y2="20" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <span className="font-medium">{t('nav.alphabet')}</span>
         </Link>
-        <Link to="/stats" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-md transition-shadow">
+        <Link to="/stats" className="card p-4 flex flex-col items-center gap-2 text-center hover:shadow-card transition-shadow">
           <svg className="w-8 h-8 text-success-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <line x1="18" y1="20" x2="18" y2="10" strokeWidth="2" strokeLinecap="round" />
             <line x1="12" y1="20" x2="12" y2="4" strokeWidth="2" strokeLinecap="round" />

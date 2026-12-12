@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useLang } from '@/contexts/lang';
 import { getAllCards, getStatsRange, getRecentSpeakAttempts } from '@/db/db';
 import { loadAllLevels } from '@/data/loader';
@@ -68,52 +69,75 @@ export function Stats() {
       <section className="grid grid-cols-3 gap-3">
         <div className="card p-4 text-center">
           <StreakBadge count={streak.current} size="lg" showLabel={false} />
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('stats.currentStreak')}</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400 mt-1">{t('stats.currentStreak')}</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-3xl font-bold">{accuracy}%</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.accuracy')}</p>
+          <p className="text-3xl font-bold text-navy-900 dark:text-navy-100">{accuracy}%</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400">{t('stats.accuracy')}</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-3xl font-bold">{speakScore}%</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.speakingScore')}</p>
+          <p className="text-3xl font-bold text-navy-900 dark:text-navy-100">{speakScore}%</p>
+          <p className="text-xs text-navy-500 dark:text-navy-400">{t('stats.speakingScore')}</p>
         </div>
       </section>
 
       {/* Weekly Activity */}
       <section className="card p-4 space-y-3">
-        <h2 className="text-lg font-semibold">Weekly Activity</h2>
-        <ProgressChart data={weeklyStats} type="bar" height={100} color="primary" />
+        <h2 className="text-lg font-semibold text-navy-900 dark:text-navy-50">Weekly Activity</h2>
+        {weeklyStats.every(d => d.value === 0) ? (
+          <div className="flex flex-col items-center justify-center gap-4 py-8 text-center">
+            <p className="text-navy-500 dark:text-navy-400 text-lg">{t('stats.noActivity')}</p>
+            <Link to="/learn" className="btn btn-primary">
+              {t('stats.startPractising')}
+            </Link>
+          </div>
+        ) : (
+          <ProgressChart data={weeklyStats} type="bar" height={100} color="primary" />
+        )}
       </section>
 
       {/* Level Progress */}
       <section className="card p-4 space-y-4">
-        <h2 className="text-lg font-semibold">{t('stats.levelProgress')}</h2>
+        <h2 className="text-lg font-semibold text-navy-900 dark:text-navy-50">{t('stats.levelProgress')}</h2>
         <div className="space-y-3">
-          {Object.entries(lvlProgress).map(([level, data]) => (
-            <div key={level} className="flex items-center gap-4">
-              <span className="w-12 font-mono font-bold text-primary-600 dark:text-primary-400">{level}</span>
-              <div className="flex-1 h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-primary-500 transition-all"
-                  style={{ width: `${data.percent}%` }}
-                />
-              </div>
-              <span className="w-24 text-right text-sm text-gray-500 dark:text-gray-400">
-                {data.learned}/{data.total} ({data.percent}%)
-              </span>
+          {Object.entries(lvlProgress).length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-4 py-8 text-center">
+              <p className="text-navy-500 dark:text-navy-400 text-lg">{t('stats.noProgress')}</p>
+              <Link to="/learn" className="btn btn-primary">
+                {t('stats.startPractising')}
+              </Link>
             </div>
-          ))}
+          ) : (
+            <>
+              {Object.entries(lvlProgress).map(([level, data]) => (
+                <div key={level} className="flex items-center gap-4">
+                  <span className={`w-12 font-mono font-bold ${levelChipClass(level)}`}>{level}</span>
+                  <div className="flex-1 h-3 bg-navy-200 dark:bg-navy-700 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-amber-500 transition-all duration-500"
+                      style={{ width: `${data.percent}%` }}
+                    />
+                  </div>
+                  <span className="w-24 text-right text-sm text-navy-500 dark:text-navy-400">
+                    {data.learned}/{data.total} ({data.percent}%)
+                  </span>
+                </div>
+              ))}
+            </>
+          )}
         </div>
       </section>
 
       {/* Weak Words */}
       <section className="card p-4 space-y-3">
-        <h2 className="text-lg font-semibold">{t('stats.weakWords')}</h2>
+        <h2 className="text-lg font-semibold text-navy-900 dark:text-navy-50">{t('stats.weakWords')}</h2>
         {weakWords.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-            {t('common.loading')}
-          </p>
+          <div className="flex flex-col items-center justify-center gap-4 py-8 text-center">
+            <p className="text-navy-500 dark:text-navy-400 text-lg">{t('stats.noWeakWords')}</p>
+            <Link to="/learn" className="btn btn-primary">
+              {t('stats.startPractising')}
+            </Link>
+          </div>
         ) : (
           <div className="space-y-2">
             {weakWords.map(word => (
@@ -125,10 +149,10 @@ export function Stats() {
 
       {/* Most Missed Sounds */}
       <section className="card p-4 space-y-3">
-        <h2 className="text-lg font-semibold">{t('stats.missedSounds')}</h2>
+        <h2 className="text-lg font-semibold text-navy-900 dark:text-navy-50">{t('stats.missedSounds')}</h2>
         {missedSounds.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
-            {t('common.loading')}
+          <p className="text-navy-500 dark:text-navy-400 text-center py-4">
+            {t('stats.noMissedSounds')}
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
@@ -143,9 +167,21 @@ export function Stats() {
 
       {/* Total Cards */}
       <section className="card p-4 text-center">
-        <p className="text-3xl font-bold">{totalCards}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.totalCards')}</p>
+        <p className="text-3xl font-bold text-navy-900 dark:text-navy-100">{totalCards}</p>
+        <p className="text-xs text-navy-500 dark:text-navy-400">{t('stats.totalCards')}</p>
       </section>
     </div>
   );
+}
+
+function levelChipClass(level: string): string {
+  switch (level) {
+    case 'A0': return 'level-chip-A0';
+    case 'A1': return 'level-chip-A1';
+    case 'A2': return 'level-chip-A2';
+    case 'B1': return 'level-chip-B1';
+    case 'B2': return 'level-chip-B2';
+    case 'C1': return 'level-chip-C1';
+    default: return 'badge-primary';
+  }
 }

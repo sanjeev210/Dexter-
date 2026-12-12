@@ -26,7 +26,7 @@ jobs:
         run: npm run lint
 
       - name: Typecheck (including API worker)
-        run: npx tsc --noEmit api/worker.ts
+        run: npx tsc --noEmit -p tsconfig.api.json
 
       - name: Test
         run: npm run test
